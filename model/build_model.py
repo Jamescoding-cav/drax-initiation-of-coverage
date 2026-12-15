@@ -339,7 +339,6 @@ row(Fs, r, "Maintenance capex (historic: total capex)", vals, font=None); fr["mc
 vals = [0, 0] + [f"=-Assumptions!{c}{drv['gcap']}" for c in FC]
 row(Fs, r, "Growth capex", vals); fr["gcap"] = r; r += 1
 row(Fs, r, "Free cash flow (pre-dividend, pre-M&A)", [f"=SUM({c}{fr['cf_ebitda']}:{c}{fr['gcap']})" for c in COLS], bold=True); fr["fcf"] = r; r += 1
-
 row(Fs, r, "Acquisitions", [f"=-Assumptions!{c}{drv['acq']}" for c in COLS], font=GREEN); fr["acqcf"] = r; r += 1
 vals = [f"=-Assumptions!C{drv['div_cash']}", f"=-Assumptions!D{drv['div_cash']}"] + \
        [f"=-({COLS[COLS.index(c)-1]}{fr['dps']}*0.6+{c}{fr['dps']}*0.4)*{c}{fr['shares']}/100" for c in FC]
@@ -350,6 +349,10 @@ row(Fs, r, "Change in net debt (decrease = +)", [f"={c}{fr['fcf']}+{c}{fr['acqcf
 vals = [f"={sc['nd23']}-C{fr['dnd']}"] + [f"={COLS[COLS.index(c)-1]}{r}-{c}{fr['dnd']}" for c in COLS[1:]]
 row(Fs, r, "Closing net debt (incl. leases)", vals, bold=True); fr["nd"] = r
 Fs[f"K{r}"] = "Check: FY24 992 / FY25 784 reported; H1-26 1,025"; Fs[f"K{r}"].font = NOTE; r += 1
+row(Fs, r, "Net debt / Adj. EBITDA", [f"={c}{fr['nd']}/{c}{fr['ebitda']}" for c in COLS], fmt=MULT, unit="x"); fr["lev"] = r; r += 1
+row(Fs, r, "Net debt / pro-forma EBITDA (2026 incl. full-year BSIF)", [None, None, f"=E{fr['nd']}/(E{fr['ebitda']}+75)"] + [None]*5, fmt=MULT, unit="x")
+Fs[f"K{r}"] = "Adds c.£75m BSIF EBITDA for Jan-Jul 2026 (FY25 EBITDA c.£130m × 7/12)."; Fs[f"K{r}"].font = NOTE; r += 1
+row(Fs, r, "FCF per share", [f"={c}{fr['fcf']}/{c}{fr['shares']}*100" for c in COLS], fmt=PENCE, unit="p"); fr["fcfps"] = r; r += 1
 r += 1
 # fill net debt placeholder in finance row
 for c in FC:
