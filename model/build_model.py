@@ -544,6 +544,27 @@ V[f"K{sr['eq']}"] = "Bear excludes the data-centre option."; V[f"K{sr['eq']}"].f
 r += 1
 
 
+V[f"A{r}"] = "Sensitivity: DCF value per share (p) to WACC and terminal non-biomass EBITDA"; V[f"A{r}"].font = BOLD; r += 1
+waccs = [-0.01, -0.005, 0, 0.005, 0.01]
+tes = [480, 530, 580, 630, 680]
+sens_cols = ["D", "E", "F", "G", "H"]
+r0 = r
+V[f"A{r0}"] = "Terminal EBITDA (£m) ↓ / WACC →"
+for col, dw in zip(sens_cols, waccs):
+    V[f"{col}{r0}"] = f"={vr['wacc']}+{dw}"; V[f"{col}{r0}"].number_format = PCT; V[f"{col}{r0}"].font = BOLD
+for i, te in enumerate(tes):
+    rr = r0 + 1 + i
+    V[f"C{rr}"] = te; V[f"C{rr}"].font = BLUE; V[f"C{rr}"].number_format = NUM
+    for col in sens_cols:
+        w = f"{col}${r0}"
+        tee = f"$C{rr}+{sc['t_ebitda_pellet']}+{sc['t_ebitda_bio']}"
+        V[f"{col}{rr}"] = (f"=(SUMPRODUCT($F${vr['u']}:$J${vr['u']},1/(1+{w})^$F${vr['n']}:$J${vr['n']})"
+                           f"+(({tee})-(({tee})-{sc['t_da']})*{sc['tterm']}-{sc['t_capex']})/({w}-{sc['g']})/(1+{w})^5"
+                           f"+{vr['nd26']}+{vr['dc']})/{sc['shares_now']}*100")
+        V[f"{col}{rr}"].number_format = '#,##0"p"'
+r = r0 + 1 + len(tes) + 1
+
+
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
     ws.freeze_panes = "C4"
