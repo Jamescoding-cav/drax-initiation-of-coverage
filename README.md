@@ -8,7 +8,7 @@ An equity research initiation on Drax Group plc, the UK power generator moving f
 
 ## Current status
 
-**Iteration 2 of 9.** CI builds the workbook, recalculates it in LibreOffice and runs pytest on every push and pull request. Download the latest workbook from the newest run on the Actions tab. The workbook is still empty. Next: the Assumptions sheet (issue #3).
+**Iteration 3 of 9.** The Assumptions sheet holds every input: reported 2024–25 figures and 2026–31 forecasts, each with a source note. The Sources sheet lists the documents used. Next: the income statement (issue #4).
 
 ## Repository layout
 
@@ -30,6 +30,13 @@ pytest -v                              # needs LibreOffice (soffice) on PATH
 ## Iteration log
 
 Newest first. Each iteration is one branch and one pull request, merged only once CI passes.
+
+### Iteration 3: Assumptions sheet (PR #12)
+
+- **Changed:** added the Cover sheet, segment EBITDA inputs (2024A–2025A reported, 2026E–2031E forecast), P&L and cash-flow drivers, valuation inputs and a Sources sheet. Every hardcoded number has a note with its source.
+- **Tests added:** segment EBITDA ties to reported group EBITDA (FY24 £1,064m, FY25 £947m); no formula errors anywhere in the workbook.
+- **Problem found:** the formula-error test failed on `Assumptions!K61 = #VALUE!`. A note starting with "=" had been saved as a formula. Fixed by rewording it (issue #13).
+- **Result:** 3 tests pass. The inputs are complete, but nothing is calculated from them yet.
 
 ### Iteration 2: CI pipeline (PR #11)
 
