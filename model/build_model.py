@@ -178,6 +178,66 @@ drow("bb", "Share buybacks", [115.4, 221.1, 48, 0, 0, 0, 0, 0],
 drow("oth", "Other net debt movements (EGL, leases, FX, restructuring)", [-118.9, -120.7, 0, 0, 0, 0, 0, 0],
      note="Historic plug reconciling to reported net debt (FY24 includes £161m EGL).")
 
+r += 1
+A[f"A{r}"] = "Scalar inputs"
+A[f"A{r}"].font = BOLD
+r += 1
+sc = {}
+def srow(key, label, val, fmt=NUM, note=None, yellow=False):
+    global r
+    A[f"A{r}"] = label
+    A[f"A{r}"].font = BLACK
+    A[f"C{r}"] = val
+    A[f"C{r}"].font = BLUE
+    A[f"C{r}"].number_format = fmt
+    if yellow:
+        A[f"C{r}"].fill = YFILL
+    if note:
+        A[f"K{r}"] = note
+        A[f"K{r}"].font = NOTE
+    sc[key] = f"Assumptions!$C${r}"
+    r += 1
+
+srow("nd23", "Net debt 31 Dec 2023", 1220, note="FY24 results.")
+srow("nd_reported_25", "Net debt 31 Dec 2025 (reported, check)", 784, note="FY25 results: £783.6m (0.8x).")
+srow("price", "Share price (p)", 895.0, fmt=PENCE, note="Close c.894.5p, 7 Dec 2026 (MarketScreener). Update before publishing.", yellow=True)
+srow("shares_now", "Shares in issue for valuation (m)", 337.0, fmt=NUM1, note="Voting rights c.337m (29 Jul 2026).")
+srow("eq25", "Opening equity 31 Dec 2025 (APPROX.)", 1690, note="APPROXIMATION: P/B c.1.47x on c.£2.48bn market cap (GuruFocus). Replace with AR25 balance sheet.")
+srow("wc25", "Opening working capital incl. ROC assets 31 Dec 2025 (APPROX.)", 542, note="Proxy = renewable certificate assets £542.1m (FY25). Replace with AR25.")
+srow("rf", "Risk-free rate (10y gilt)", 0.053, fmt=PCT, note="10y gilt c.5.2-5.35% Oct-Nov 2026 (Trading Economics).", yellow=True)
+srow("erp", "Equity risk premium", 0.05, fmt=PCT, yellow=True)
+srow("beta", "Equity beta", 1.0, fmt="0.00", note="Observed beta c.0.67 (StockAnalysis); 1.0 used to reflect policy and commodity risk.", yellow=True)
+srow("kd", "Pre-tax cost of debt", 0.065, fmt=PCT, note="BB+ (S&P/Fitch); EUR bond Nov-26.", yellow=True)
+srow("gear", "Target debt / (debt + equity)", 0.35, fmt=PCT, note="Leverage target 2.5x ND/EBITDA (CMD).", yellow=True)
+srow("tterm", "Tax rate for WACC / terminal", 0.25, fmt=PCT)
+srow("g", "Terminal growth (post-2031 business)", 0.0, fmt=PCT, note="0%: solar assets have finite lives and subsidy roll-off; offsets inflation on Flexgen.", yellow=True)
+srow("t_ebitda_flex", "Terminal EBITDA: PSH + Flexgen other + Solar & Wind − Other", 580, note="2031E non-biomass EBITDA (582) held flat.", yellow=True)
+srow("t_ebitda_pellet", "Terminal EBITDA: Pellet (third-party only)", 40, note="After DPS demand falls away; Canada under strategic review.", yellow=True)
+srow("t_ebitda_bio", "Terminal EBITDA: Biomass Generation post-Mar-31 (base)", 0, note="BASE CASE ASSUMES NO SUPPORT AND NO OPERATION AFTER MARCH 2031. Bull case below.", yellow=True)
+srow("t_da", "Terminal D&A", 250)
+srow("t_capex", "Terminal maintenance capex", 120)
+srow("dc_mw1", "Data centre Phase 1 (MW)", 100, note="Brookfield/Radiant partnership, 3 Nov 2026; Phase 1 up to 100MW from Q1 2028.")
+srow("dc_mw2", "Data centre Phase 2 (MW)", 500, note="Phase 2 ambition 500MW 2028-31.")
+srow("dc_mw3", "Data centre Phase 3 (MW)", 400, note="Balance to >1GW.")
+srow("dc_p1", "Probability Phase 1", 0.7, fmt=PCT, yellow=True)
+srow("dc_p2", "Probability Phase 2", 0.3, fmt=PCT, yellow=True)
+srow("dc_p3", "Probability Phase 3", 0.1, fmt=PCT, yellow=True)
+srow("dc_val", "Powered land value ($m per MW)", 1.0, fmt="0.00", note="CMD: provisional powered land value c.$1m/MW across all phases.")
+srow("fx", "GBP/USD", 1.33, fmt="0.00", yellow=True)
+srow("dc_disc", "Years to realise (discounting)", 2, fmt="0.0")
+srow("m_psh", "SOTP multiple: Pumped Storage & Hydro (EV/EBITDA 2028E)", 10.0, fmt=MULT, note="Long-life, capacity-market backed. Below SSE (c.12-13x EV/EBITDA).", yellow=True)
+srow("m_flex", "SOTP multiple: Flexgen other", 8.0, fmt=MULT, note="Merchant/ancillary heavy; discount to regulated peers.", yellow=True)
+srow("m_sw", "SOTP multiple: Solar & Wind", 8.3, fmt=MULT, note="= Drax's own BSIF price: EV c.£1,082m / FY25 EBITDA c.£130m.", yellow=True)
+srow("m_oth", "SOTP multiple: central costs", 8.0, fmt=MULT)
+srow("m_pellet_t", "Multiple on post-2031 pellet EBITDA", 4.0, fmt=MULT)
+srow("bio_mcap", "Biomass Operations maintenance capex (2027-31, £m pa)", 60)
+srow("w_dcf", "Target price weight: DCF", 0.5, fmt=PCT)
+srow("bull_bio", "Bull: post-2031 Biomass Generation EBITDA", 150, note="E.g. two units retained for stability services / data-centre supply.")
+srow("bull_wacc_adj", "Bull: WACC adjustment", -0.005, fmt=PCT)
+srow("bear_wacc_adj", "Bear: WACC adjustment", 0.005, fmt=PCT)
+srow("bear_haircut", "Bear: haircut to explicit FCF and terminal non-biomass EBITDA", 0.15, fmt=PCT)
+
+
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
     ws.freeze_panes = "C4"
