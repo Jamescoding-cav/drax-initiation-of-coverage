@@ -375,8 +375,9 @@ row(Fs, r, "Net debt", [None] + [f"={c}{fr['nd']}" for c in COLS[1:]]); fr["bs_n
 vals = [None, f"={sc['eq25']}"] + [f"={COLS[COLS.index(c)-1]}{r}+{c}{fr['pat']}+{c}{fr['divp']}+{c}{fr['bbp']}+{c}{fr['othp']}" for c in FC]
 row(Fs, r, "Shareholders' equity", vals); fr["bs_eq"] = r; r += 1
 row(Fs, r, "Total capital (net debt + equity)", [None] + [f"={c}{fr['bs_nd']}+{c}{fr['bs_eq']}" for c in COLS[1:]], bold=True); fr["bs_cap"] = r; r += 1
-
 row(Fs, r, "Balance check (should be 0)", [None] + [f"=ROUND({c}{fr['bs_ta']}-{c}{fr['bs_cap']},6)" for c in COLS[1:]]); fr["bs_chk"] = r; r += 1
+row(Fs, r, "Return on equity", [None, None] + [f"={c}{fr['pat']}/AVERAGE({COLS[COLS.index(c)-1]}{fr['bs_eq']},{c}{fr['bs_eq']})" for c in FC], fmt=PCT, unit="%"); r += 1
+
 
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
