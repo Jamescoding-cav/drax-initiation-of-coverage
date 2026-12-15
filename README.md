@@ -8,7 +8,7 @@ An equity research initiation on Drax Group plc, the UK power generator moving f
 
 ## Current status
 
-**Iteration 6 of 9.** Three linked statements: income statement, cash flow with net debt, and a summary balance sheet that balances in every year. Historic figures tie to reported numbers and are tested in CI. Open item: replace the approximate opening equity (#19). Next: valuation (issue #7).
+**Iteration 7 of 9.** The full model is in place: three linked statements plus a valuation sheet. First-pass output: **920p target, HOLD**. The DCF (1065p) and SOTP (773p) disagree by 38%, so the assumptions get reviewed before anything is published (issue #8).
 
 ## Repository layout
 
@@ -30,6 +30,13 @@ pytest -v                              # needs LibreOffice (soffice) on PATH
 ## Iteration log
 
 Newest first. Each iteration is one branch and one pull request, merged only once CI passes.
+
+### Iteration 7: Valuation, first pass (PR #20)
+
+- **Changed:** added the Valuation sheet: WACC (8.4%), a 2027–31 DCF with a terminal value on the post-2031 business, a risked data-centre option (£166m), a sum-of-the-parts on 2028E EBITDA, the target price and rating rule, market-implied multiples, bull/base/bear scenarios, a sensitivity grid and a peer table.
+- **Tests added:** terminal value under 75% of EV; target price rounded to 5p; rating follows the return rule; bear < base < bull.
+- **Result (first pass):** DCF 1065p, SOTP 773p, **target 920p, HOLD** (6.8% total return at 895p). Scenarios: bear 707p, bull 1446p.
+- **Concern raised for the next iteration:** the DCF is 38% above the SOTP. The gap comes from Solar & Wind and Flexgen growth after 2029 that isn't backed by committed capex, and the SOTP is measured in 2028, before the batteries are fully online.
 
 ### Iteration 6: Summary balance sheet (PR #18)
 
