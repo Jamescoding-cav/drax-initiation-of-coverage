@@ -379,6 +379,36 @@ row(Fs, r, "Balance check (should be 0)", [None] + [f"=ROUND({c}{fr['bs_ta']}-{c
 row(Fs, r, "Return on equity", [None, None] + [f"={c}{fr['pat']}/AVERAGE({COLS[COLS.index(c)-1]}{fr['bs_eq']},{c}{fr['bs_eq']})" for c in FC], fmt=PCT, unit="%"); r += 1
 
 
+# ==== SECTION: VALUATION ====
+V = wb.create_sheet("Valuation")
+V.column_dimensions["A"].width = 50
+V.column_dimensions["B"].width = 6
+for c in COLS:
+    V.column_dimensions[c].width = 11
+V.column_dimensions["K"].width = 60
+V["A1"] = "Valuation: WACC, DCF, sum-of-the-parts, scenarios, target price (valuation date 31 Dec 2026)"
+V["A1"].font = TITLE
+r = 3
+V[f"A{r}"] = "WACC"; V[f"A{r}"].font = BOLD; r += 1
+vr = {}
+def vrow(key, label, formula, fmt=NUM, note=None, bold=False):
+    global r
+    V[f"A{r}"] = label
+    V[f"A{r}"].font = BOLD if bold else BLACK
+    V[f"C{r}"] = formula
+    V[f"C{r}"].number_format = fmt
+    V[f"C{r}"].font = Font(name=F, size=10, bold=bold, color="008000" if formula.startswith("=Assumptions") else "000000")
+    if note:
+        V[f"K{r}"] = note; V[f"K{r}"].font = NOTE
+    vr[key] = f"$C${r}"
+    r += 1
+
+vrow("ke", "Cost of equity", f"={sc['rf']}+{sc['beta']}*{sc['erp']}", PCT)
+vrow("kd_at", "After-tax cost of debt", f"={sc['kd']}*(1-{sc['tterm']})", PCT)
+vrow("wacc", "WACC", f"=(1-{sc['gear']})*{vr['ke']}+{sc['gear']}*{vr['kd_at']}", PCT, bold=True)
+r += 1
+
+
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
     ws.freeze_panes = "C4"
