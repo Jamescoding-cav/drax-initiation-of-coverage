@@ -301,6 +301,32 @@ Fs[f"K{fr['ebitda']}"].font = NOTE
 r += 1
 
 
+header(Fs, r, "Income statement (adjusted, £m)")
+r += 1
+link_row("da", "Depreciation & amortisation", drv["da"])
+row(Fs, r, "Adjusted operating profit (EBIT)", [f"={c}{fr['ebitda']}-{c}{fr['da']}" for c in COLS], bold=True); fr["ebit"] = r; r += 1
+# net finance: historic from assumptions, forecast = rate*(opening ND + acq*timing)
+vals = [f"=Assumptions!C{drv['fin_hist']}", f"=Assumptions!D{drv['fin_hist']}"]
+r_fin = r
+ND_ROW_PLACEHOLDER = "{ND}"
+for i, c in enumerate(FC):
+    prev = COLS[COLS.index(c) - 1]
+    vals.append(0)  # TODO: link to opening net debt once the cash flow is built
+row(Fs, r, "Net finance costs", vals); fr["fin"] = r; r += 1
+row(Fs, r, "Adjusted profit before tax", [f"={c}{fr['ebit']}-{c}{fr['fin']}" for c in COLS], bold=True); fr["pbt"] = r; r += 1
+vals = [f"=Assumptions!C{drv['tax_hist']}", f"=Assumptions!D{drv['tax_hist']}"] + [f"={c}{fr['pbt']}*Assumptions!{c}{drv['tax']}" for c in FC]
+row(Fs, r, "Tax", vals); fr["taxc"] = r; r += 1
+row(Fs, r, "Adjusted profit after tax", [f"={c}{fr['pbt']}-{c}{fr['taxc']}" for c in COLS], bold=True); fr["pat"] = r; r += 1
+link_row("shares", "Weighted average shares", drv["shares"], unit="m", fmt=NUM1)
+row(Fs, r, "Adjusted basic EPS", [f"={c}{fr['pat']}/{c}{fr['shares']}*100" for c in COLS], fmt=PENCE, unit="p", bold=True); fr["eps"] = r
+Fs[f"K{r}"] = "Check: FY24 128.4p / FY25 137.7p reported"; Fs[f"K{r}"].font = NOTE; r += 1
+vals = [f"=Assumptions!C{drv['dps']}", f"=Assumptions!D{drv['dps']}", f"=Assumptions!E{drv['dps']}"] + \
+       [f"={COLS[COLS.index(c)-1]}{r}*(1+Assumptions!{c}{drv['dps_g']})" for c in COLS[3:]]
+row(Fs, r, "Dividend per share", vals, fmt=PENCE, unit="p"); fr["dps"] = r; r += 1
+row(Fs, r, "Dividend cover (EPS / DPS)", [f"={c}{fr['eps']}/{c}{fr['dps']}" for c in COLS], fmt=MULT, unit="x"); r += 1
+r += 1
+
+
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
     ws.freeze_panes = "C4"
