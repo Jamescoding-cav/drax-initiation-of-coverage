@@ -225,7 +225,7 @@ srow("dc_p3", "Probability Phase 3", 0.1, fmt=PCT, yellow=True)
 srow("dc_val", "Powered land value ($m per MW)", 1.0, fmt="0.00", note="CMD: provisional powered land value c.$1m/MW across all phases.")
 srow("fx", "GBP/USD", 1.33, fmt="0.00", yellow=True)
 srow("dc_disc", "Years to realise (discounting)", 2, fmt="0.0")
-srow("m_psh", "SOTP multiple: Pumped Storage & Hydro (EV/EBITDA 2028E)", 10.0, fmt=MULT, note="Long-life, capacity-market backed. Below SSE (c.12-13x EV/EBITDA).", yellow=True)
+srow("m_psh", "SOTP multiple: Pumped Storage & Hydro (EV/EBITDA 2029E)", 10.0, fmt=MULT, note="Long-life, capacity-market backed. Below SSE (c.12-13x EV/EBITDA).", yellow=True)
 srow("m_flex", "SOTP multiple: Flexgen other", 8.0, fmt=MULT, note="Merchant/ancillary heavy; discount to regulated peers.", yellow=True)
 srow("m_sw", "SOTP multiple: Solar & Wind", 8.3, fmt=MULT, note="Equals Drax's own BSIF price: EV c.£1,082m / FY25 EBITDA c.£130m.", yellow=True)
 srow("m_oth", "SOTP multiple: central costs", 8.0, fmt=MULT)
@@ -447,7 +447,7 @@ vrow("eqv", "Equity value", f"={vr['ev']}+{vr['nd26']}+{vr['dc']}", bold=True)
 vrow("dcf_ps", "DCF value per share (p)", f"={vr['eqv']}/{sc['shares_now']}*100", PENCE, bold=True)
 r += 1
 
-V[f"A{r}"] = "Sum-of-the-parts (2028E EBITDA, first full year of new portfolio)"; V[f"A{r}"].font = BOLD; r += 1
+V[f"A{r}"] = "Sum-of-the-parts (2029E EBITDA = first full year of committed portfolio; values discounted 2 years to end-2026)"; V[f"A{r}"].font = BOLD; r += 1
 V[f"A{r}"] = "Part"; V[f"C{r}"] = "EBITDA"; V[f"D{r}"] = "Multiple"; V[f"E{r}"] = "Value £m"; V[f"F{r}"] = "p/share"
 for c in "ACDEF": V[f"{c}{r}"].font = BOLD
 r += 1
@@ -459,21 +459,21 @@ def sotp(label, ebitda_f, mult_f, note=None, value_f=None):
         V[f"C{r}"] = ebitda_f; V[f"C{r}"].number_format = NUM; V[f"C{r}"].font = GREEN
     if mult_f:
         V[f"D{r}"] = mult_f; V[f"D{r}"].number_format = MULT; V[f"D{r}"].font = GREEN
-    V[f"E{r}"] = value_f if value_f else f"=C{r}*D{r}"
+    V[f"E{r}"] = value_f if value_f else f"=C{r}*D{r}/(1+{vr['wacc']})^2"
     V[f"E{r}"].number_format = NUM
     V[f"F{r}"] = f"=E{r}/{sc['shares_now']}*100"; V[f"F{r}"].number_format = PENCE
     if note:
         V[f"K{r}"] = note; V[f"K{r}"].font = NOTE
     r += 1
-sotp("Pumped Storage & Hydro", f"=Financials!G{fr['psh']}", f"={sc['m_psh']}")
-sotp("Flexgen other (OCGT, BESS, ES)", f"=Financials!G{fr['flex']}", f"={sc['m_flex']}")
-sotp("Solar & Wind", f"=Financials!G{fr['sw']}", f"={sc['m_sw']}", note="At Drax's own BSIF purchase multiple.")
-sotp("Central costs", f"=Financials!G{fr['oth']}", f"={sc['m_oth']}")
+sotp("Pumped Storage & Hydro", f"=Financials!H{fr['psh']}", f"={sc['m_psh']}")
+sotp("Flexgen other (OCGT, BESS, ES)", f"=Financials!H{fr['flex']}", f"={sc['m_flex']}")
+sotp("Solar & Wind", f"=Financials!H{fr['sw']}", f"={sc['m_sw']}", note="At Drax's own BSIF purchase multiple.")
+sotp("Central costs", f"=Financials!H{fr['oth']}", f"={sc['m_oth']}")
 bio_npv = (f"=SUMPRODUCT((Financials!F{fr['bio']}:J{fr['bio']}*(1-{sc['tterm']})-{sc['bio_mcap']}),F{vr['df']}:J{vr['df']})"
            f"+{sc['t_ebitda_pellet']}*{sc['m_pellet_t']}*J{vr['df']}")
 sotp("Biomass Operations: NPV of 2027-31 cash + post-2031 pellets", None, None,
      note="After-tax EBITDA less £60m pa maintenance, discounted at WACC; no generation after Mar-31.", value_f=bio_npv)
-sotp("Less: committed growth capex still to spend (2027-28)", None, None, value_f=f"=Financials!F{fr['gcap']}+Financials!G{fr['gcap']}")
+sotp("Less: committed growth capex still to spend (2027-29)", None, None, value_f=f"=SUM(Financials!F{fr['gcap']}:H{fr['gcap']})")
 sotp("Plus: Renewables Obligation working-capital release (2027-28)", None, None, value_f=f"=(Financials!F{fr['wc']}+Financials!G{fr['wc']})")
 sotp("Plus: data centre option (risked)", None, None, value_f=f"={vr['dc']}")
 sotp("Less: net debt 31 Dec 2026E", None, None, value_f=f"={vr['nd26']}")
