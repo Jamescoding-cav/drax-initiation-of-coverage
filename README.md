@@ -8,7 +8,19 @@ An equity research initiation on Drax Group plc, the UK power generator moving f
 
 ## Current status
 
-**Iteration 7 of 9.** The full model is in place: three linked statements plus a valuation sheet. First-pass output: **920p target, HOLD**. The DCF (1065p) and SOTP (773p) disagree by 38%, so the assumptions get reviewed before anything is published (issue #8).
+**Iteration 8 of 9.** The model is final: three linked statements and a valuation, 21 tests green. Next: the research note and the v1.0 release (issue #9). Still open: replacing the approximate opening equity (#19).
+
+## Headline call
+
+**HOLD, target price 875p** (share price 895p on 7 Dec 2026; −2% to target, 4.0% 2027E yield).
+
+- **The transition is real and priced:** non-biomass EBITDA rises from 16% (2025) to 59% (2028E). At peer-style multiples those businesses are worth c.76% of today's EV.
+- **2027 is the trough:** EBITDA £660m and EPS 52p (−42%) as the Renewables Obligation ends and interest on the BSIF debt arrives; 17x 2027E P/E.
+- **After 2031 is binary:** base case assumes no biomass generation after the CfD ends (875p). A paid role for the site would be worth 1,315p; weaker new businesses 610p.
+
+| | DCF | Sum-of-the-parts | Target | Bear | Bull |
+| --- | --- | --- | --- | --- | --- |
+| Value per share | 943p | 808p | **875p** | 610p | 1,315p |
 
 ## Repository layout
 
@@ -30,6 +42,12 @@ pytest -v                              # needs LibreOffice (soffice) on PATH
 ## Iteration log
 
 Newest first. Each iteration is one branch and one pull request, merged only once CI passes.
+
+### Iteration 8: Assumption review (PR #21)
+
+- **Changed:** one assumption per commit, each with its own CI run: Solar & Wind held flat after 2029 (only committed projects); Flexgen 2030–31 trimmed; terminal non-biomass EBITDA cut from £580m to £520m to match 2031E; SOTP moved to 2029E (first full year of the committed portfolio), discounted two years.
+- **Test added:** 2029E EBITDA sits inside management's £800–900m CMD range (we forecast £810m, at the bottom).
+- **Result:** target **920p → 915p → 910p → 860p → 875p**. The DCF–SOTP gap narrows from 38% to 17%. The rating stays HOLD.
 
 ### Iteration 7: Valuation, first pass (PR #20)
 
