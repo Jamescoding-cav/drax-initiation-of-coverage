@@ -211,7 +211,7 @@ srow("kd", "Pre-tax cost of debt", 0.065, fmt=PCT, note="BB+ (S&P/Fitch); EUR bo
 srow("gear", "Target debt / (debt + equity)", 0.35, fmt=PCT, note="Leverage target 2.5x ND/EBITDA (CMD).", yellow=True)
 srow("tterm", "Tax rate for WACC / terminal", 0.25, fmt=PCT)
 srow("g", "Terminal growth (post-2031 business)", 0.0, fmt=PCT, note="0%: solar assets have finite lives and subsidy roll-off; offsets inflation on Flexgen.", yellow=True)
-srow("t_ebitda_flex", "Terminal EBITDA: PSH + Flexgen other + Solar & Wind − Other", 580, note="2031E non-biomass EBITDA (582) held flat.", yellow=True)
+srow("t_ebitda_flex", "Terminal EBITDA: PSH + Flexgen other + Solar & Wind − Other", 520, note="2031E non-biomass EBITDA (517) held flat.", yellow=True)
 srow("t_ebitda_pellet", "Terminal EBITDA: Pellet (third-party only)", 40, note="After DPS demand falls away; Canada under strategic review.", yellow=True)
 srow("t_ebitda_bio", "Terminal EBITDA: Biomass Generation post-Mar-31 (base)", 0, note="BASE CASE ASSUMES NO SUPPORT AND NO OPERATION AFTER MARCH 2031. Bull case below.", yellow=True)
 srow("t_da", "Terminal D&A", 250)
@@ -546,7 +546,7 @@ r += 1
 
 V[f"A{r}"] = "Sensitivity: DCF value per share (p) to WACC and terminal non-biomass EBITDA"; V[f"A{r}"].font = BOLD; r += 1
 waccs = [-0.01, -0.005, 0, 0.005, 0.01]
-tes = [480, 530, 580, 630, 680]
+tes = [420, 470, 520, 570, 620]
 sens_cols = ["D", "E", "F", "G", "H"]
 r0 = r
 V[f"A{r0}"] = "Terminal EBITDA (£m) ↓ / WACC →"
