@@ -73,6 +73,27 @@ def row(ws, r, label, vals, fmt=NUM, font=None, unit="£m", note=None, bold=Fals
         ws[f"K{r}"].font = NOTE
 
 
+# ---------------------------------------------------------------- Cover
+cv = wb.active
+cv.title = "Cover"
+cv["A1"] = "Drax Group plc (DRX LN) – Initiation of coverage model"
+cv["A1"].font = TITLE
+lines = [
+    "Independent student work by James Cavan. Not investment advice. Prepared 14 December 2026.",
+    "",
+    "Tabs: Assumptions (all inputs, blue) → Financials (segment EBITDA, P&L, cash flow, net debt, summary balance sheet) → Valuation (WACC, DCF, sum-of-the-parts, scenarios, target price) → Sources.",
+    "Colour code: blue = hardcoded input; black = formula; green = link to another sheet; yellow fill = key assumption.",
+    "Units: £m unless stated; per-share figures in pence. Financial year to 31 December.",
+    "Historic figures (2024A, 2025A) are as reported in Drax's FY2025 preliminary results (26 Feb 2026). Forecasts are the author's.",
+    "Segments: forecasts follow the new reporting structure announced at the 23 Nov 2026 CMD (Biomass Operations = Pellet Production + Biomass Generation; Flexgen; Solar & Wind).",
+    "Summary balance sheet: the opening 2025 equity figure is an approximation (see Assumptions note). Replace it with the AR25 balance sheet before publishing.",
+]
+for i, t in enumerate(lines, start=3):
+    cv[f"A{i}"] = t
+    cv[f"A{i}"].font = Font(name=F, size=10)
+cv.column_dimensions["A"].width = 140
+
+
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
     ws.freeze_panes = "C4"
