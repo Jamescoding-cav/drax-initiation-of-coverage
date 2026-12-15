@@ -8,7 +8,7 @@ An equity research initiation on Drax Group plc, the UK power generator moving f
 
 ## Current status
 
-**Iteration 5 of 9.** The model now runs from EBITDA to EPS and net debt. Historic EBITDA, EPS and net debt all tie to Drax's reported figures, and CI tests each of them. Next: the summary balance sheet (issue #6).
+**Iteration 6 of 9.** Three linked statements: income statement, cash flow with net debt, and a summary balance sheet that balances in every year. Historic figures tie to reported numbers and are tested in CI. Open item: replace the approximate opening equity (#19). Next: valuation (issue #7).
 
 ## Repository layout
 
@@ -30,6 +30,13 @@ pytest -v                              # needs LibreOffice (soffice) on PATH
 ## Iteration log
 
 Newest first. Each iteration is one branch and one pull request, merged only once CI passes.
+
+### Iteration 6: Summary balance sheet (PR #18)
+
+- **Changed:** added a summary balance sheet (working capital, fixed assets, net debt, equity) rolled forward from end-2025, plus a balance check and return on equity.
+- **Test added:** the balance check is zero in every year 2025–2031. It passed first time, because each balance sheet line is driven by the same flows as the cash flow.
+- **Known gap:** opening 2025 equity is estimated from price-to-book. Issue #19 is open to replace it with the annual report figure. It doesn't affect EPS, cash flow or valuation.
+- **Result:** the three statements are linked and the balance sheet balances.
 
 ### Iteration 5: Cash flow and net debt (PR #16)
 
