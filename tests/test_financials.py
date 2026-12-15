@@ -21,3 +21,8 @@ def test_historic_eps_matches_reported(built, col, reported):
 def test_historic_net_debt_matches_reported(built, col, reported):
     """Net debt including leases, FY24 and FY25 results."""
     assert fin(built, "nd", col) == pytest.approx(reported, abs=1)
+
+
+@pytest.mark.parametrize("col", ["D", "E", "F", "G", "H", "I", "J"])
+def test_balance_sheet_balances(built, col):
+    assert fin(built, "bs_chk", col) == pytest.approx(0, abs=1e-6)
