@@ -8,7 +8,9 @@ An equity research initiation on Drax Group plc, the UK power generator moving f
 
 ## Current status
 
-**Iteration 8 of 9.** The model is final: three linked statements and a valuation, 21 tests green. Next: the research note and the v1.0 release (issue #9). Still open: replacing the approximate opening equity (#19).
+**v1.0 released.** Read the [note](note/Drax_Initiation_Note.md) ([PDF](note/Drax_Initiation_Note.pdf)), or download the model from the [latest release](https://github.com/Jamescoding-cav/drax-initiation-of-coverage/releases/latest). 21 tests pass in CI.
+
+Open items before external use: replace the approximate opening equity (#19); refresh the share price, consensus and peer multiples.
 
 ## Headline call
 
@@ -30,6 +32,7 @@ An equity research initiation on Drax Group plc, the UK power generator moving f
 | `scripts/recalc.py` | Recalculates the workbook in headless LibreOffice so tests can read formula results |
 | `tests/` | pytest checks: no formula errors, historic figures tie to reported numbers, balance sheet balances, valuation logic |
 | `.github/workflows/ci.yml` | Runs the build and tests on every push and pull request |
+| `note/` | The research note (markdown and PDF) and the EBITDA-mix chart |
 
 ## How to run
 
@@ -42,6 +45,11 @@ pytest -v                              # needs LibreOffice (soffice) on PATH
 ## Iteration log
 
 Newest first. Each iteration is one branch and one pull request, merged only once CI passes.
+
+### Iteration 9: Research note and v1.0 (PR #22)
+
+- **Changed:** added the initiation note as markdown (`note/Drax_Initiation_Note.md`, renders on GitHub) and as a PDF, plus the EBITDA-mix chart. Tagged `v1.0` and published a release with the PDF and the workbook attached.
+- **Result:** first complete version. Every number in the note comes from the tested model.
 
 ### Iteration 8: Assumption review (PR #21)
 
