@@ -19,3 +19,9 @@ def test_rating_follows_return_rule(built):
     tsr = val(built, "tsr")
     expected = "BUY" if tsr > 0.15 else "SELL" if tsr < 0 else "HOLD"
     assert val(built, "rating") == expected
+
+
+def test_scenarios_are_ordered(built):
+    ws = built["wb"]["Valuation"]
+    r = built["rows"]["sr"]["ps"]
+    assert ws[f"C{r}"].value < ws[f"D{r}"].value < ws[f"E{r}"].value
