@@ -110,7 +110,7 @@ seg = {
     "Biomass Generation": [814, 725, 470, 270, 230, 230, 230, 60],
     "Pumped Storage & Hydro": [138, 111, 85, 105, 125, 130, 135, 140],
     "Flexgen other (OCGT, BESS, Energy Solutions, Flexitricity)": [51, 49, 75, 110, 170, 250, 270, 290],
-    "Solar & Wind (BSIF from Aug-26)": [0, 0, 60, 140, 155, 175, 190, 210],
+    "Solar & Wind (BSIF from Aug-26)": [0, 0, 60, 140, 155, 170, 170, 170],
     "Other costs & eliminations": [-82, -67, -45, -55, -55, -55, -57, -58],
 }
 seg_notes = {
@@ -118,7 +118,7 @@ seg_notes = {
     "Biomass Generation": "FY25: 725. H1-26: 159 (H1-25: 332). 2027 = Q1 under RO + 9 months CfD + c.2TWh summer merchant. 2028-30 = CfD (6TWh collar, £109.90/MWh 2012 real) + merchant above collar + system support. 2031 = Q1 only; no support assumed after Mar-31.",
     "Pumped Storage & Hydro": "FY25: 111. H1-26: 47. Cruachan units 3-4 out until 2027 (SPEN grid fault); +40MW refurbishment from 2027.",
     "Flexgen other (OCGT, BESS, Energy Solutions, Flexitricity)": "FY25 Energy Solutions I&C 54 + SME (5). H1-26: ES 27, OCGT 4, Flexitricity (1). 3 OCGTs (c.0.3GW each) + 710MW BESS (FID) commissioning 2027-28.",
-    "Solar & Wind (BSIF from Aug-26)": "BSIF FY25 EBITDA c.£130m (Drax H1-26). Consolidated from 1 Aug 2026. +c.130MW CfD solar from 2028 (£120m FID, Oct-26).",
+    "Solar & Wind (BSIF from Aug-26)": "BSIF FY25 EBITDA c.£130m (Drax H1-26). Consolidated from 1 Aug 2026. +c.130MW CfD solar from 2028 (£120m FID, Oct-26). Flat after 2029: no uncommitted pipeline build modelled; degradation offsets inflation.",
     "Other costs & eliminations": "FY25: eliminations (37) + Innovation, Capital Projects & Other (31). H1-26 Other (21).",
 }
 r = 4
