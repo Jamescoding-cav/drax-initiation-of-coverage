@@ -379,6 +379,204 @@ row(Fs, r, "Balance check (should be 0)", [None] + [f"=ROUND({c}{fr['bs_ta']}-{c
 row(Fs, r, "Return on equity", [None, None] + [f"={c}{fr['pat']}/AVERAGE({COLS[COLS.index(c)-1]}{fr['bs_eq']},{c}{fr['bs_eq']})" for c in FC], fmt=PCT, unit="%"); r += 1
 
 
+# ==== SECTION: VALUATION ====
+V = wb.create_sheet("Valuation")
+V.column_dimensions["A"].width = 50
+V.column_dimensions["B"].width = 6
+for c in COLS:
+    V.column_dimensions[c].width = 11
+V.column_dimensions["K"].width = 60
+V["A1"] = "Valuation: WACC, DCF, sum-of-the-parts, scenarios, target price (valuation date 31 Dec 2026)"
+V["A1"].font = TITLE
+r = 3
+V[f"A{r}"] = "WACC"; V[f"A{r}"].font = BOLD; r += 1
+vr = {}
+def vrow(key, label, formula, fmt=NUM, note=None, bold=False):
+    global r
+    V[f"A{r}"] = label
+    V[f"A{r}"].font = BOLD if bold else BLACK
+    V[f"C{r}"] = formula
+    V[f"C{r}"].number_format = fmt
+    V[f"C{r}"].font = Font(name=F, size=10, bold=bold, color="008000" if formula.startswith("=Assumptions") else "000000")
+    if note:
+        V[f"K{r}"] = note; V[f"K{r}"].font = NOTE
+    vr[key] = f"$C${r}"
+    r += 1
+
+vrow("ke", "Cost of equity", f"={sc['rf']}+{sc['beta']}*{sc['erp']}", PCT)
+vrow("kd_at", "After-tax cost of debt", f"={sc['kd']}*(1-{sc['tterm']})", PCT)
+vrow("wacc", "WACC", f"=(1-{sc['gear']})*{vr['ke']}+{sc['gear']}*{vr['kd_at']}", PCT, bold=True)
+r += 1
+
+
+V[f"A{r}"] = "DCF – unlevered free cash flow (£m)"; V[f"A{r}"].font = HDR
+for c in ["A", "B"] + COLS: V[f"{c}{r}"].fill = HFILL
+dcols = ["F", "G", "H", "I", "J"]
+for c in dcols:
+    V[f"{c}{r}"] = f"=Financials!{c}3"; V[f"{c}{r}"].font = HDR
+r += 1
+def dcf_row(key, label, fn, fmt=NUM, bold=False):
+    global r
+    V[f"A{r}"] = label; V[f"A{r}"].font = BOLD if bold else BLACK
+    for c in dcols:
+        V[f"{c}{r}"] = fn(c); V[f"{c}{r}"].number_format = fmt
+        V[f"{c}{r}"].font = Font(name=F, size=10, bold=bold, color="008000" if fn(c).startswith("=Financials") or fn(c).startswith("=-Financials") else "000000")
+    vr[key] = r
+    r += 1
+dcf_row("e", "Adj. EBITDA", lambda c: f"=Financials!{c}{fr['ebitda']}")
+dcf_row("t", "Tax on EBIT", lambda c: f"=-(Financials!{c}{fr['ebit']})*Assumptions!{c}{drv['tax']}")
+dcf_row("cx", "Capex (maintenance + growth)", lambda c: f"=Financials!{c}{fr['mcap']}+Financials!{c}{fr['gcap']}")
+dcf_row("w", "Working capital", lambda c: f"=Financials!{c}{fr['wc']}")
+dcf_row("u", "Unlevered FCF", lambda c: f"=SUM({c}{vr['e']}:{c}{vr['w']})", bold=True)
+dcf_row("n", "Discount period (years)", lambda c: f"={dcols.index(c)+1}", fmt="0")
+dcf_row("df", "Discount factor", lambda c: f"=1/(1+{vr['wacc']})^{c}{vr['n']}", fmt="0.000")
+dcf_row("pv", "PV of FCF", lambda c: f"={c}{vr['u']}*{c}{vr['df']}")
+r += 1
+vrow("pv_sum", "Sum of PV (2027-31)", f"=SUM(F{vr['pv']}:J{vr['pv']})")
+vrow("t_e", "Terminal EBITDA (2032, base)", f"={sc['t_ebitda_flex']}+{sc['t_ebitda_pellet']}+{sc['t_ebitda_bio']}")
+vrow("t_fcf", "Terminal FCF", f"={vr['t_e']}-({vr['t_e']}-{sc['t_da']})*{sc['tterm']}-{sc['t_capex']}")
+vrow("tv", "Terminal value at end-2031", f"={vr['t_fcf']}*(1+{sc['g']})/({vr['wacc']}-{sc['g']})")
+vrow("tv_mult", "Implied terminal EV/EBITDA", f"={vr['tv']}/{vr['t_e']}", MULT)
+vrow("pv_tv", "PV of terminal value", f"={vr['tv']}*J{vr['df']}")
+vrow("ev", "Enterprise value", f"={vr['pv_sum']}+{vr['pv_tv']}", bold=True)
+vrow("tv_share", "Terminal value as % of EV", f"={vr['pv_tv']}/{vr['ev']}", PCT)
+vrow("nd26", "Less: net debt 31 Dec 2026E", f"=-Financials!E{fr['nd']}")
+vrow("dc", "Plus: data centre option (risked)", f"=({sc['dc_mw1']}*{sc['dc_p1']}+{sc['dc_mw2']}*{sc['dc_p2']}+{sc['dc_mw3']}*{sc['dc_p3']})*{sc['dc_val']}/{sc['fx']}/(1+{vr['wacc']})^{sc['dc_disc']}",
+     note="Risked MW × c.$1m/MW powered land value (CMD), in £, discounted 2 years.")
+vrow("eqv", "Equity value", f"={vr['ev']}+{vr['nd26']}+{vr['dc']}", bold=True)
+vrow("dcf_ps", "DCF value per share (p)", f"={vr['eqv']}/{sc['shares_now']}*100", PENCE, bold=True)
+r += 1
+
+V[f"A{r}"] = "Sum-of-the-parts (2028E EBITDA, first full year of new portfolio)"; V[f"A{r}"].font = BOLD; r += 1
+V[f"A{r}"] = "Part"; V[f"C{r}"] = "EBITDA"; V[f"D{r}"] = "Multiple"; V[f"E{r}"] = "Value £m"; V[f"F{r}"] = "p/share"
+for c in "ACDEF": V[f"{c}{r}"].font = BOLD
+r += 1
+sotp_start = r
+def sotp(label, ebitda_f, mult_f, note=None, value_f=None):
+    global r
+    V[f"A{r}"] = label; V[f"A{r}"].font = BLACK
+    if ebitda_f:
+        V[f"C{r}"] = ebitda_f; V[f"C{r}"].number_format = NUM; V[f"C{r}"].font = GREEN
+    if mult_f:
+        V[f"D{r}"] = mult_f; V[f"D{r}"].number_format = MULT; V[f"D{r}"].font = GREEN
+    V[f"E{r}"] = value_f if value_f else f"=C{r}*D{r}"
+    V[f"E{r}"].number_format = NUM
+    V[f"F{r}"] = f"=E{r}/{sc['shares_now']}*100"; V[f"F{r}"].number_format = PENCE
+    if note:
+        V[f"K{r}"] = note; V[f"K{r}"].font = NOTE
+    r += 1
+sotp("Pumped Storage & Hydro", f"=Financials!G{fr['psh']}", f"={sc['m_psh']}")
+sotp("Flexgen other (OCGT, BESS, ES)", f"=Financials!G{fr['flex']}", f"={sc['m_flex']}")
+sotp("Solar & Wind", f"=Financials!G{fr['sw']}", f"={sc['m_sw']}", note="At Drax's own BSIF purchase multiple.")
+sotp("Central costs", f"=Financials!G{fr['oth']}", f"={sc['m_oth']}")
+bio_npv = (f"=SUMPRODUCT((Financials!F{fr['bio']}:J{fr['bio']}*(1-{sc['tterm']})-{sc['bio_mcap']}),F{vr['df']}:J{vr['df']})"
+           f"+{sc['t_ebitda_pellet']}*{sc['m_pellet_t']}*J{vr['df']}")
+sotp("Biomass Operations: NPV of 2027-31 cash + post-2031 pellets", None, None,
+     note="After-tax EBITDA less £60m pa maintenance, discounted at WACC; no generation after Mar-31.", value_f=bio_npv)
+sotp("Less: committed growth capex still to spend (2027-28)", None, None, value_f=f"=Financials!F{fr['gcap']}+Financials!G{fr['gcap']}")
+sotp("Plus: Renewables Obligation working-capital release (2027-28)", None, None, value_f=f"=(Financials!F{fr['wc']}+Financials!G{fr['wc']})")
+sotp("Plus: data centre option (risked)", None, None, value_f=f"={vr['dc']}")
+sotp("Less: net debt 31 Dec 2026E", None, None, value_f=f"={vr['nd26']}")
+V[f"A{r}"] = "SOTP equity value"; V[f"A{r}"].font = BOLD
+V[f"E{r}"] = f"=SUM(E{sotp_start}:E{r-1})"; V[f"E{r}"].number_format = NUM; V[f"E{r}"].font = BOLD
+V[f"F{r}"] = f"=E{r}/{sc['shares_now']}*100"; V[f"F{r}"].number_format = PENCE; V[f"F{r}"].font = BOLD
+vr["sotp_ps"] = f"$F${r}"
+vr["sotp_eq"] = f"$E${r}"
+r += 1
+V[f"A{r}"] = "Non-biomass EV (first four lines) vs. current EV"; V[f"E{r}"] = f"=SUM(E{sotp_start}:E{sotp_start+3})"; V[f"E{r}"].number_format = NUM
+vr["nonbio_ev"] = f"$E${r}"; r += 1
+r += 1
+
+
+V[f"A{r}"] = "Target price and rating"; V[f"A{r}"].font = BOLD; r += 1
+vrow("tp_raw", "Blended value (DCF / SOTP weighted)", f"={sc['w_dcf']}*{vr['dcf_ps']}+(1-{sc['w_dcf']})*{vr['sotp_ps']}", PENCE)
+vrow("tp", "12-month target price (p, rounded to 5p)", f"=ROUND({vr['tp_raw']}/5,0)*5", PENCE, bold=True)
+vrow("px", "Current share price (p)", f"={sc['price']}", PENCE)
+vrow("up", "Upside to target", f"={vr['tp']}/{vr['px']}-1", PCT, bold=True)
+vrow("yld", "Plus 2027E dividend yield", f"=Financials!F{fr['dps']}/{vr['px']}", PCT)
+vrow("tsr", "Total expected return", f"={vr['up']}+{vr['yld']}", PCT, bold=True)
+V[f"A{r}"] = "Rating"; V[f"A{r}"].font = BOLD
+V[f"C{r}"] = f'=IF({vr["tsr"]}>0.15,"BUY",IF({vr["tsr"]}<0,"SELL","HOLD"))'; V[f"C{r}"].font = BOLD
+V[f"K{r}"] = "BUY if total return >15%; SELL if <0%; else HOLD."; V[f"K{r}"].font = NOTE
+vr["rating"] = f"$C${r}"; r += 2
+
+V[f"A{r}"] = "Market-implied multiples"; V[f"A{r}"].font = BOLD; r += 1
+vrow("mcap", "Market cap (£m)", f"={sc['price']}*{sc['shares_now']}/100")
+vrow("ev_mkt", "EV at current price (YE26E net debt) (£m)", f"={vr['mcap']}+Financials!E{fr['nd']}")
+for y, c in [("2026E", "E"), ("2027E", "F"), ("2028E", "G")]:
+    vrow(f"evx{y}", f"EV / EBITDA {y}", f"={vr['ev_mkt']}/Financials!{c}{fr['ebitda']}", MULT)
+for y, c in [("2026E", "E"), ("2027E", "F"), ("2028E", "G")]:
+    vrow(f"pe{y}", f"P/E {y}", f"={sc['price']}/Financials!{c}{fr['eps']}", MULT)
+vrow("fcfy", "FCF yield 2026-28E average (pre-dividend)", f"=AVERAGE(Financials!E{fr['fcf']}:G{fr['fcf']})/{vr['mcap']}", PCT)
+vrow("nb_cover", "Non-biomass SOTP EV less net debt, as % of market cap", f"=({vr['nonbio_ev']}+{vr['nd26']})/{vr['mcap']}", PCT,
+     note="How much of today's market cap the non-biomass businesses alone justify.")
+r += 1
+
+
+V[f"A{r}"] = "Scenarios (DCF basis)"; V[f"A{r}"].font = BOLD
+V[f"C{r}"] = "Bear"; V[f"D{r}"] = "Base"; V[f"E{r}"] = "Bull"
+for c in "CDE": V[f"{c}{r}"].font = BOLD
+r += 1
+sr = {}
+def scen(key, label, bear, base, bull, fmt=NUM):
+    global r
+    V[f"A{r}"] = label
+    for c, f_ in zip("CDE", [bear, base, bull]):
+        V[f"{c}{r}"] = f_; V[f"{c}{r}"].number_format = fmt
+    sr[key] = r
+    r += 1
+scen("w", "WACC", f"={vr['wacc']}+{sc['bear_wacc_adj']}", f"={vr['wacc']}", f"={vr['wacc']}+{sc['bull_wacc_adj']}", PCT)
+scen("hc", "FCF / terminal haircut", f"={sc['bear_haircut']}", "=0", "=0", PCT)
+scen("bio", "Post-2031 Biomass Generation EBITDA", "=0", f"={sc['t_ebitda_bio']}", f"={sc['bull_bio']}")
+scen("pv", "PV explicit FCF 2027-31",
+     *[f"=SUMPRODUCT($F${vr['u']}:$J${vr['u']}*(1-{c}{{hc}}),1/(1+{c}{{w}})^$F${vr['n']}:$J${vr['n']})" for c in "CDE"])
+for c in "CDE":
+    V[f"{c}{sr['pv']}"].value = V[f"{c}{sr['pv']}"].value.replace("{hc}", str(sr["hc"])).replace("{w}", str(sr["w"]))
+scen("te", "Terminal EBITDA",
+     *[f"={sc['t_ebitda_flex']}*(1-{c}{sr['hc']})+{sc['t_ebitda_pellet']}+{c}{sr['bio']}" for c in "CDE"])
+scen("tv", "PV terminal value",
+     *[f"=({c}{sr['te']}-({c}{sr['te']}-{sc['t_da']})*{sc['tterm']}-{sc['t_capex']})/({c}{sr['w']}-{sc['g']})/(1+{c}{sr['w']})^5" for c in "CDE"])
+scen("eq", "Equity value",
+     *[f"={c}{sr['pv']}+{c}{sr['tv']}+{vr['nd26']}+{vr['dc']}*IF(\"{c}\"=\"C\",0,1)" for c in "CDE"])
+scen("ps", "Value per share (p)", *[f"={c}{sr['eq']}/{sc['shares_now']}*100" for c in "CDE"], fmt=PENCE)
+scen("upd", "vs current price", *[f"={c}{sr['ps']}/{sc['price']}-1" for c in "CDE"], fmt=PCT)
+V[f"K{sr['eq']}"] = "Bear excludes the data-centre option."; V[f"K{sr['eq']}"].font = NOTE
+r += 1
+
+
+V[f"A{r}"] = "Sensitivity: DCF value per share (p) to WACC and terminal non-biomass EBITDA"; V[f"A{r}"].font = BOLD; r += 1
+waccs = [-0.01, -0.005, 0, 0.005, 0.01]
+tes = [480, 530, 580, 630, 680]
+sens_cols = ["D", "E", "F", "G", "H"]
+r0 = r
+V[f"A{r0}"] = "Terminal EBITDA (£m) ↓ / WACC →"
+for col, dw in zip(sens_cols, waccs):
+    V[f"{col}{r0}"] = f"={vr['wacc']}+{dw}"; V[f"{col}{r0}"].number_format = PCT; V[f"{col}{r0}"].font = BOLD
+for i, te in enumerate(tes):
+    rr = r0 + 1 + i
+    V[f"C{rr}"] = te; V[f"C{rr}"].font = BLUE; V[f"C{rr}"].number_format = NUM
+    for col in sens_cols:
+        w = f"{col}${r0}"
+        tee = f"$C{rr}+{sc['t_ebitda_pellet']}+{sc['t_ebitda_bio']}"
+        V[f"{col}{rr}"] = (f"=(SUMPRODUCT($F${vr['u']}:$J${vr['u']},1/(1+{w})^$F${vr['n']}:$J${vr['n']})"
+                           f"+(({tee})-(({tee})-{sc['t_da']})*{sc['tterm']}-{sc['t_capex']})/({w}-{sc['g']})/(1+{w})^5"
+                           f"+{vr['nd26']}+{vr['dc']})/{sc['shares_now']}*100")
+        V[f"{col}{rr}"].number_format = '#,##0"p"'
+r = r0 + 1 + len(tes) + 1
+
+
+V[f"A{r}"] = "Peer reference (approximate, third-party data; check before publishing)"; V[f"A{r}"].font = BOLD; r += 1
+peers = [
+    ("SSE (UK integrated, regulated networks + renewables)", "c.12-13x LTM/fwd EV/EBITDA; c.13-14x FY27 P/E", "multiples.vc (Nov-26); MarketScreener"),
+    ("Centrica (UK integrated, retail + flexible assets)", "c.4.8x LTM EV/EBITDA; c.13x P/E", "multiples.vc (Dec-26)"),
+    ("RWE (European generation)", "c.13x P/E", "Simply Wall St"),
+    ("BSIF take-out (UK solar & wind, Drax's own deal)", "c.8.3x EV/FY25 EBITDA", "Drax H1-26: EV c.£1,082m / EBITDA c.£130m"),
+]
+for p_, m_, s_ in peers:
+    V[f"A{r}"] = p_; V[f"C{r}"] = m_; V[f"K{r}"] = s_; V[f"K{r}"].font = NOTE
+    r += 1
+
+
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
     ws.freeze_panes = "C4"
