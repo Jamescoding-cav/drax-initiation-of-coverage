@@ -26,3 +26,8 @@ def test_historic_net_debt_matches_reported(built, col, reported):
 @pytest.mark.parametrize("col", ["D", "E", "F", "G", "H", "I", "J"])
 def test_balance_sheet_balances(built, col):
     assert fin(built, "bs_chk", col) == pytest.approx(0, abs=1e-6)
+
+
+def test_2029_ebitda_within_management_range(built):
+    """CMD (23 Nov 2026) targets £800-900m adjusted EBITDA in 2029; we aim to sit inside it, not above."""
+    assert 800 <= fin(built, "ebitda", "H") <= 900
