@@ -359,6 +359,23 @@ for c in FC:
     Fs[f"{c}{fr['fin']}"].value = Fs[f"{c}{fr['fin']}"].value.replace("{ND}", str(fr["nd"]))
 
 
+header(Fs, r, "Summary balance sheet (£m) – forecast years")
+r += 1
+Fs[f"A{r}"] = "Opening 2025 position uses approximations (see Assumptions); 2024A not shown."
+Fs[f"A{r}"].font = NOTE; r += 1
+# Working capital
+vals = [None, f"={sc['wc25']}"] + [f"={COLS[COLS.index(c)-1]}{r}-{c}{fr['wc']}" for c in FC]
+row(Fs, r, "Net working capital (incl. ROC assets)", vals); fr["bs_wc"] = r; r += 1
+r_fa = r
+vals = [None, f"=D{r+2}+D{r+3}-D{fr['bs_wc']}"] + \
+       [f"={COLS[COLS.index(c)-1]}{r}+Assumptions!{c}{drv['mcap']}+Assumptions!{c}{drv['gcap']}+Assumptions!{c}{drv['acq']}-{c}{fr['da']}" for c in FC]
+row(Fs, r, "Fixed assets, goodwill & other (net)", vals); fr["bs_fa"] = r; r += 1
+row(Fs, r, "Total net assets", [None] + [f"={c}{fr['bs_wc']}+{c}{fr['bs_fa']}" for c in COLS[1:]], bold=True); fr["bs_ta"] = r; r += 1
+row(Fs, r, "Net debt", [None] + [f"={c}{fr['nd']}" for c in COLS[1:]]); fr["bs_nd"] = r; r += 1
+vals = [None, f"={sc['eq25']}"] + [f"={COLS[COLS.index(c)-1]}{r}+{c}{fr['pat']}+{c}{fr['divp']}+{c}{fr['bbp']}+{c}{fr['othp']}" for c in FC]
+row(Fs, r, "Shareholders' equity", vals); fr["bs_eq"] = r; r += 1
+row(Fs, r, "Total capital (net debt + equity)", [None] + [f"={c}{fr['bs_nd']}+{c}{fr['bs_eq']}" for c in COLS[1:]], bold=True); fr["bs_cap"] = r; r += 1
+
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
     ws.freeze_panes = "C4"
