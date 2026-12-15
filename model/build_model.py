@@ -175,7 +175,7 @@ drow("div_cash", "Dividends paid (cash)", [93.5, 95.7, None, None, None, None, N
      note="Forecast = prior-year final + current-year interim; modelled as 60%/40% split of DPS.")
 drow("bb", "Share buybacks", [115.4, 221.1, 48, 0, 0, 0, 0, 0],
      note="2026: c.£48m (incl. £7m for share plans) before pause. CMD: buyback paused while growth investment pursued.")
-drow("oth", "Other net debt movements (EGL, leases, FX, restructuring)", [-118.9, -120.7, 0, 0, 0, 0, 0, 0],
+drow("oth", "Other net debt movements (EGL, leases, FX, restructuring)", [-152.5, -116.7, 0, 0, 0, 0, 0, 0],
      note="Historic plug reconciling to reported net debt (FY24 includes £161m EGL).")
 
 r += 1
@@ -311,7 +311,7 @@ r_fin = r
 ND_ROW_PLACEHOLDER = "{ND}"
 for i, c in enumerate(FC):
     prev = COLS[COLS.index(c) - 1]
-    vals.append(0)  # TODO: link to opening net debt once the cash flow is built
+    vals.append(f"=Assumptions!{c}{drv['rate']}*({prev}{{ND}}+Assumptions!{c}{drv['acq']}*Assumptions!{c}{drv['acq_t']})")
 row(Fs, r, "Net finance costs", vals); fr["fin"] = r; r += 1
 row(Fs, r, "Adjusted profit before tax", [f"={c}{fr['ebit']}-{c}{fr['fin']}" for c in COLS], bold=True); fr["pbt"] = r; r += 1
 vals = [f"=Assumptions!C{drv['tax_hist']}", f"=Assumptions!D{drv['tax_hist']}"] + [f"={c}{fr['pbt']}*Assumptions!{c}{drv['tax']}" for c in FC]
@@ -339,6 +339,22 @@ row(Fs, r, "Maintenance capex (historic: total capex)", vals, font=None); fr["mc
 vals = [0, 0] + [f"=-Assumptions!{c}{drv['gcap']}" for c in FC]
 row(Fs, r, "Growth capex", vals); fr["gcap"] = r; r += 1
 row(Fs, r, "Free cash flow (pre-dividend, pre-M&A)", [f"=SUM({c}{fr['cf_ebitda']}:{c}{fr['gcap']})" for c in COLS], bold=True); fr["fcf"] = r; r += 1
+
+row(Fs, r, "Acquisitions", [f"=-Assumptions!{c}{drv['acq']}" for c in COLS], font=GREEN); fr["acqcf"] = r; r += 1
+vals = [f"=-Assumptions!C{drv['div_cash']}", f"=-Assumptions!D{drv['div_cash']}"] + \
+       [f"=-({COLS[COLS.index(c)-1]}{fr['dps']}*0.6+{c}{fr['dps']}*0.4)*{c}{fr['shares']}/100" for c in FC]
+row(Fs, r, "Dividends paid", vals); fr["divp"] = r; r += 1
+row(Fs, r, "Share buybacks", [f"=-Assumptions!{c}{drv['bb']}" for c in COLS], font=GREEN); fr["bbp"] = r; r += 1
+row(Fs, r, "Other (EGL, leases, FX, restructuring)", [f"=Assumptions!{c}{drv['oth']}" for c in COLS], font=GREEN); fr["othp"] = r; r += 1
+row(Fs, r, "Change in net debt (decrease = +)", [f"={c}{fr['fcf']}+{c}{fr['acqcf']}+{c}{fr['divp']}+{c}{fr['bbp']}+{c}{fr['othp']}" for c in COLS], bold=True); fr["dnd"] = r; r += 1
+vals = [f"={sc['nd23']}-C{fr['dnd']}"] + [f"={COLS[COLS.index(c)-1]}{r}-{c}{fr['dnd']}" for c in COLS[1:]]
+row(Fs, r, "Closing net debt (incl. leases)", vals, bold=True); fr["nd"] = r
+Fs[f"K{r}"] = "Check: FY24 992 / FY25 784 reported; H1-26 1,025"; Fs[f"K{r}"].font = NOTE; r += 1
+r += 1
+# fill net debt placeholder in finance row
+for c in FC:
+    Fs[f"{c}{fr['fin']}"].value = Fs[f"{c}{fr['fin']}"].value.replace("{ND}", str(fr["nd"]))
+
 
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
