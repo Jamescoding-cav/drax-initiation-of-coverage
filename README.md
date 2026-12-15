@@ -8,7 +8,7 @@ An equity research initiation on Drax Group plc, the UK power generator moving f
 
 ## Current status
 
-**Iteration 4 of 9.** The Financials sheet has segment EBITDA and an adjusted income statement that reproduces Drax's reported 2024–25 EPS. Forecast interest is a placeholder (zero) until net debt exists. Next: cash flow and net debt (issue #5).
+**Iteration 5 of 9.** The model now runs from EBITDA to EPS and net debt. Historic EBITDA, EPS and net debt all tie to Drax's reported figures, and CI tests each of them. Next: the summary balance sheet (issue #6).
 
 ## Repository layout
 
@@ -30,6 +30,13 @@ pytest -v                              # needs LibreOffice (soffice) on PATH
 ## Iteration log
 
 Newest first. Each iteration is one branch and one pull request, merged only once CI passes.
+
+### Iteration 5: Cash flow and net debt (PR #16)
+
+- **Changed:** added cash flow from EBITDA to free cash flow, then a net debt bridge (BSIF acquisition, dividends, buybacks, other) and leverage ratios. Forecast interest is now charged on opening net debt plus in-year acquisitions, which replaces the zero placeholder from iteration 4.
+- **Test added:** historic net debt ties to reported (FY24 £992m, FY25 £784m).
+- **Problem found:** the bridge gave £1,026m / £814m. Tax and interest are taken at the P&L charge, not cash paid, and the historic "other" line hadn't absorbed the difference. Recalibrated (issue #17).
+- **Result:** net debt peaks at £1.75bn at end-2026E (2.3x reported, 2.1x pro forma with a full year of BSIF) and falls to £0.9bn by 2029E. Forecast EPS now carries real interest cost: 2027E EPS is 52p.
 
 ### Iteration 4: Income statement and EPS (PR #14)
 
