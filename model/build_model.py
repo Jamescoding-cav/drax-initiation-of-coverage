@@ -447,6 +447,47 @@ vrow("eqv", "Equity value", f"={vr['ev']}+{vr['nd26']}+{vr['dc']}", bold=True)
 vrow("dcf_ps", "DCF value per share (p)", f"={vr['eqv']}/{sc['shares_now']}*100", PENCE, bold=True)
 r += 1
 
+V[f"A{r}"] = "Sum-of-the-parts (2028E EBITDA, first full year of new portfolio)"; V[f"A{r}"].font = BOLD; r += 1
+V[f"A{r}"] = "Part"; V[f"C{r}"] = "EBITDA"; V[f"D{r}"] = "Multiple"; V[f"E{r}"] = "Value £m"; V[f"F{r}"] = "p/share"
+for c in "ACDEF": V[f"{c}{r}"].font = BOLD
+r += 1
+sotp_start = r
+def sotp(label, ebitda_f, mult_f, note=None, value_f=None):
+    global r
+    V[f"A{r}"] = label; V[f"A{r}"].font = BLACK
+    if ebitda_f:
+        V[f"C{r}"] = ebitda_f; V[f"C{r}"].number_format = NUM; V[f"C{r}"].font = GREEN
+    if mult_f:
+        V[f"D{r}"] = mult_f; V[f"D{r}"].number_format = MULT; V[f"D{r}"].font = GREEN
+    V[f"E{r}"] = value_f if value_f else f"=C{r}*D{r}"
+    V[f"E{r}"].number_format = NUM
+    V[f"F{r}"] = f"=E{r}/{sc['shares_now']}*100"; V[f"F{r}"].number_format = PENCE
+    if note:
+        V[f"K{r}"] = note; V[f"K{r}"].font = NOTE
+    r += 1
+sotp("Pumped Storage & Hydro", f"=Financials!G{fr['psh']}", f"={sc['m_psh']}")
+sotp("Flexgen other (OCGT, BESS, ES)", f"=Financials!G{fr['flex']}", f"={sc['m_flex']}")
+sotp("Solar & Wind", f"=Financials!G{fr['sw']}", f"={sc['m_sw']}", note="At Drax's own BSIF purchase multiple.")
+sotp("Central costs", f"=Financials!G{fr['oth']}", f"={sc['m_oth']}")
+bio_npv = (f"=SUMPRODUCT((Financials!F{fr['bio']}:J{fr['bio']}*(1-{sc['tterm']})-{sc['bio_mcap']}),F{vr['df']}:J{vr['df']})"
+           f"+{sc['t_ebitda_pellet']}*{sc['m_pellet_t']}*J{vr['df']}")
+sotp("Biomass Operations: NPV of 2027-31 cash + post-2031 pellets", None, None,
+     note="After-tax EBITDA less £60m pa maintenance, discounted at WACC; no generation after Mar-31.", value_f=bio_npv)
+sotp("Less: committed growth capex still to spend (2027-28)", None, None, value_f=f"=Financials!F{fr['gcap']}+Financials!G{fr['gcap']}")
+sotp("Plus: Renewables Obligation working-capital release (2027-28)", None, None, value_f=f"=(Financials!F{fr['wc']}+Financials!G{fr['wc']})")
+sotp("Plus: data centre option (risked)", None, None, value_f=f"={vr['dc']}")
+sotp("Less: net debt 31 Dec 2026E", None, None, value_f=f"={vr['nd26']}")
+V[f"A{r}"] = "SOTP equity value"; V[f"A{r}"].font = BOLD
+V[f"E{r}"] = f"=SUM(E{sotp_start}:E{r-1})"; V[f"E{r}"].number_format = NUM; V[f"E{r}"].font = BOLD
+V[f"F{r}"] = f"=E{r}/{sc['shares_now']}*100"; V[f"F{r}"].number_format = PENCE; V[f"F{r}"].font = BOLD
+vr["sotp_ps"] = f"$F${r}"
+vr["sotp_eq"] = f"$E${r}"
+r += 1
+V[f"A{r}"] = "Non-biomass EV (first four lines) vs. current EV"; V[f"E{r}"] = f"=SUM(E{sotp_start}:E{sotp_start+3})"; V[f"E{r}"].number_format = NUM
+vr["nonbio_ev"] = f"$E${r}"; r += 1
+r += 1
+
+
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
     ws.freeze_panes = "C4"
