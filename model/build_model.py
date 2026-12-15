@@ -238,6 +238,31 @@ srow("bear_wacc_adj", "Bear: WACC adjustment", 0.005, fmt=PCT)
 srow("bear_haircut", "Bear: haircut to explicit FCF and terminal non-biomass EBITDA", 0.15, fmt=PCT)
 
 
+# ==== SECTION: SOURCES ====
+S = wb.create_sheet("Sources")
+S.column_dimensions["A"].width = 60
+S.column_dimensions["B"].width = 110
+src = [
+    ("Drax FY2025 preliminary results (26 Feb 2026)", "https://www.drax.com/wp-content/uploads/2026/02/FY25-prelim-announcement-final.pdf"),
+    ("Drax H1 2026 results (30 Jul 2026)", "https://www.drax.com/financial-news/half-year-results-for-the-six-months-ended-30-june-2026/"),
+    ("Drax trading update and CMD (23 Nov 2026)", "https://www.investments.halifax.co.uk/research-centre/news-centre/article/?id=36369131&type=rns"),
+    ("Low-carbon dispatchable CfD contract (5 Nov 2025)", "https://www.lse.co.uk/rns/DRX/low-carbon-dispatchable-cfd-contract-agreement-j6riaeny071v35r.html"),
+    ("CfD heads of terms – Parliament written statement (10 Feb 2025)", "https://questions-statements.parliament.uk/written-statements/1763571"),
+    ("BSIF completion (31 Jul 2026)", "https://www.drax.com/news/drax-completes-transformational-548-million-acquisition-of-solar-and-wind-assets/"),
+    ("Data centre partnership with Brookfield & Radiant (3 Nov 2026)", "https://www.directorstalkinterviews.com/drax-partners-with-brookfield-to-develop-20bn-ai-data-centre-in-north-of-england/4121268956"),
+    ("FCA closes investigation (18 Jun 2026)", "https://www.fca.org.uk/news/statements/fca-closes-investigation-drax-group-plc"),
+    ("Ofgem audit closed (9 Dec 2026)", "https://www.itv.com/news/2026-12-09/complex-probe-into-how-drax-reports-biomass-sourcing-for-power-plant-closes"),
+    ("Electricity Generator Levy increase to 55% (from 1 Jul 2026)", "https://www.gov.uk/government/publications/increase-in-the-rate-of-the-electricity-generator-levy/amended-rate-of-the-electricity-generator-levy-2026-to-2027"),
+    ("Share price (7 Dec 2026)", "https://ca.marketscreener.com/quote/stock/DRAX-GROUP-PLC-4006894/valuation/"),
+    ("Gilt yields", "https://tradingeconomics.com/united-kingdom/government-bond-yield/news/601531"),
+]
+S["A1"] = "Sources"; S["A1"].font = TITLE
+for i, (a, b) in enumerate(src, start=3):
+    S[f"A{i}"] = a; S[f"B{i}"] = b
+    S[f"A{i}"].font = BLACK; S[f"B{i}"].font = BLACK
+
+
+
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
     ws.freeze_panes = "C4"
