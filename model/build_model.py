@@ -513,6 +513,37 @@ vrow("nb_cover", "Non-biomass SOTP EV less net debt, as % of market cap", f"=({v
 r += 1
 
 
+V[f"A{r}"] = "Scenarios (DCF basis)"; V[f"A{r}"].font = BOLD
+V[f"C{r}"] = "Bear"; V[f"D{r}"] = "Base"; V[f"E{r}"] = "Bull"
+for c in "CDE": V[f"{c}{r}"].font = BOLD
+r += 1
+sr = {}
+def scen(key, label, bear, base, bull, fmt=NUM):
+    global r
+    V[f"A{r}"] = label
+    for c, f_ in zip("CDE", [bear, base, bull]):
+        V[f"{c}{r}"] = f_; V[f"{c}{r}"].number_format = fmt
+    sr[key] = r
+    r += 1
+scen("w", "WACC", f"={vr['wacc']}+{sc['bear_wacc_adj']}", f"={vr['wacc']}", f"={vr['wacc']}+{sc['bull_wacc_adj']}", PCT)
+scen("hc", "FCF / terminal haircut", f"={sc['bear_haircut']}", "=0", "=0", PCT)
+scen("bio", "Post-2031 Biomass Generation EBITDA", "=0", f"={sc['t_ebitda_bio']}", f"={sc['bull_bio']}")
+scen("pv", "PV explicit FCF 2027-31",
+     *[f"=SUMPRODUCT($F${vr['u']}:$J${vr['u']}*(1-{c}{{hc}}),1/(1+{c}{{w}})^$F${vr['n']}:$J${vr['n']})" for c in "CDE"])
+for c in "CDE":
+    V[f"{c}{sr['pv']}"].value = V[f"{c}{sr['pv']}"].value.replace("{hc}", str(sr["hc"])).replace("{w}", str(sr["w"]))
+scen("te", "Terminal EBITDA",
+     *[f"={sc['t_ebitda_flex']}*(1-{c}{sr['hc']})+{sc['t_ebitda_pellet']}+{c}{sr['bio']}" for c in "CDE"])
+scen("tv", "PV terminal value",
+     *[f"=({c}{sr['te']}-({c}{sr['te']}-{sc['t_da']})*{sc['tterm']}-{sc['t_capex']})/({c}{sr['w']}-{sc['g']})/(1+{c}{sr['w']})^5" for c in "CDE"])
+scen("eq", "Equity value",
+     *[f"={c}{sr['pv']}+{c}{sr['tv']}+{vr['nd26']}+{vr['dc']}*IF(\"{c}\"=\"C\",0,1)" for c in "CDE"])
+scen("ps", "Value per share (p)", *[f"={c}{sr['eq']}/{sc['shares_now']}*100" for c in "CDE"], fmt=PENCE)
+scen("upd", "vs current price", *[f"={c}{sr['ps']}/{sc['price']}-1" for c in "CDE"], fmt=PCT)
+V[f"K{sr['eq']}"] = "Bear excludes the data-centre option."; V[f"K{sr['eq']}"].font = NOTE
+r += 1
+
+
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
     ws.freeze_panes = "C4"
