@@ -109,7 +109,7 @@ seg = {
     "Pellet Production": [143, 129, 115, 90, 85, 85, 85, 60],
     "Biomass Generation": [814, 725, 470, 270, 230, 230, 230, 60],
     "Pumped Storage & Hydro": [138, 111, 85, 105, 125, 130, 135, 140],
-    "Flexgen other (OCGT, BESS, Energy Solutions, Flexitricity)": [51, 49, 75, 110, 170, 250, 270, 290],
+    "Flexgen other (OCGT, BESS, Energy Solutions, Flexitricity)": [51, 49, 75, 110, 170, 250, 260, 265],
     "Solar & Wind (BSIF from Aug-26)": [0, 0, 60, 140, 155, 170, 170, 170],
     "Other costs & eliminations": [-82, -67, -45, -55, -55, -55, -57, -58],
 }
