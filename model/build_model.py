@@ -109,8 +109,8 @@ seg = {
     "Pellet Production": [143, 129, 115, 90, 85, 85, 85, 60],
     "Biomass Generation": [814, 725, 470, 270, 230, 230, 230, 60],
     "Pumped Storage & Hydro": [138, 111, 85, 105, 125, 130, 135, 140],
-    "Flexgen other (OCGT, BESS, Energy Solutions, Flexitricity)": [51, 49, 75, 110, 170, 250, 270, 290],
-    "Solar & Wind (BSIF from Aug-26)": [0, 0, 60, 140, 155, 175, 190, 210],
+    "Flexgen other (OCGT, BESS, Energy Solutions, Flexitricity)": [51, 49, 75, 110, 170, 250, 260, 265],
+    "Solar & Wind (BSIF from Aug-26)": [0, 0, 60, 140, 155, 170, 170, 170],
     "Other costs & eliminations": [-82, -67, -45, -55, -55, -55, -57, -58],
 }
 seg_notes = {
@@ -118,7 +118,7 @@ seg_notes = {
     "Biomass Generation": "FY25: 725. H1-26: 159 (H1-25: 332). 2027 = Q1 under RO + 9 months CfD + c.2TWh summer merchant. 2028-30 = CfD (6TWh collar, £109.90/MWh 2012 real) + merchant above collar + system support. 2031 = Q1 only; no support assumed after Mar-31.",
     "Pumped Storage & Hydro": "FY25: 111. H1-26: 47. Cruachan units 3-4 out until 2027 (SPEN grid fault); +40MW refurbishment from 2027.",
     "Flexgen other (OCGT, BESS, Energy Solutions, Flexitricity)": "FY25 Energy Solutions I&C 54 + SME (5). H1-26: ES 27, OCGT 4, Flexitricity (1). 3 OCGTs (c.0.3GW each) + 710MW BESS (FID) commissioning 2027-28.",
-    "Solar & Wind (BSIF from Aug-26)": "BSIF FY25 EBITDA c.£130m (Drax H1-26). Consolidated from 1 Aug 2026. +c.130MW CfD solar from 2028 (£120m FID, Oct-26).",
+    "Solar & Wind (BSIF from Aug-26)": "BSIF FY25 EBITDA c.£130m (Drax H1-26). Consolidated from 1 Aug 2026. +c.130MW CfD solar from 2028 (£120m FID, Oct-26). Flat after 2029: no uncommitted pipeline build modelled; degradation offsets inflation.",
     "Other costs & eliminations": "FY25: eliminations (37) + Innovation, Capital Projects & Other (31). H1-26 Other (21).",
 }
 r = 4
@@ -211,7 +211,7 @@ srow("kd", "Pre-tax cost of debt", 0.065, fmt=PCT, note="BB+ (S&P/Fitch); EUR bo
 srow("gear", "Target debt / (debt + equity)", 0.35, fmt=PCT, note="Leverage target 2.5x ND/EBITDA (CMD).", yellow=True)
 srow("tterm", "Tax rate for WACC / terminal", 0.25, fmt=PCT)
 srow("g", "Terminal growth (post-2031 business)", 0.0, fmt=PCT, note="0%: solar assets have finite lives and subsidy roll-off; offsets inflation on Flexgen.", yellow=True)
-srow("t_ebitda_flex", "Terminal EBITDA: PSH + Flexgen other + Solar & Wind − Other", 580, note="2031E non-biomass EBITDA (582) held flat.", yellow=True)
+srow("t_ebitda_flex", "Terminal EBITDA: PSH + Flexgen other + Solar & Wind − Other", 520, note="2031E non-biomass EBITDA (517) held flat.", yellow=True)
 srow("t_ebitda_pellet", "Terminal EBITDA: Pellet (third-party only)", 40, note="After DPS demand falls away; Canada under strategic review.", yellow=True)
 srow("t_ebitda_bio", "Terminal EBITDA: Biomass Generation post-Mar-31 (base)", 0, note="BASE CASE ASSUMES NO SUPPORT AND NO OPERATION AFTER MARCH 2031. Bull case below.", yellow=True)
 srow("t_da", "Terminal D&A", 250)
@@ -225,7 +225,7 @@ srow("dc_p3", "Probability Phase 3", 0.1, fmt=PCT, yellow=True)
 srow("dc_val", "Powered land value ($m per MW)", 1.0, fmt="0.00", note="CMD: provisional powered land value c.$1m/MW across all phases.")
 srow("fx", "GBP/USD", 1.33, fmt="0.00", yellow=True)
 srow("dc_disc", "Years to realise (discounting)", 2, fmt="0.0")
-srow("m_psh", "SOTP multiple: Pumped Storage & Hydro (EV/EBITDA 2028E)", 10.0, fmt=MULT, note="Long-life, capacity-market backed. Below SSE (c.12-13x EV/EBITDA).", yellow=True)
+srow("m_psh", "SOTP multiple: Pumped Storage & Hydro (EV/EBITDA 2029E)", 10.0, fmt=MULT, note="Long-life, capacity-market backed. Below SSE (c.12-13x EV/EBITDA).", yellow=True)
 srow("m_flex", "SOTP multiple: Flexgen other", 8.0, fmt=MULT, note="Merchant/ancillary heavy; discount to regulated peers.", yellow=True)
 srow("m_sw", "SOTP multiple: Solar & Wind", 8.3, fmt=MULT, note="Equals Drax's own BSIF price: EV c.£1,082m / FY25 EBITDA c.£130m.", yellow=True)
 srow("m_oth", "SOTP multiple: central costs", 8.0, fmt=MULT)
@@ -447,7 +447,7 @@ vrow("eqv", "Equity value", f"={vr['ev']}+{vr['nd26']}+{vr['dc']}", bold=True)
 vrow("dcf_ps", "DCF value per share (p)", f"={vr['eqv']}/{sc['shares_now']}*100", PENCE, bold=True)
 r += 1
 
-V[f"A{r}"] = "Sum-of-the-parts (2028E EBITDA, first full year of new portfolio)"; V[f"A{r}"].font = BOLD; r += 1
+V[f"A{r}"] = "Sum-of-the-parts (2029E EBITDA = first full year of committed portfolio; values discounted 2 years to end-2026)"; V[f"A{r}"].font = BOLD; r += 1
 V[f"A{r}"] = "Part"; V[f"C{r}"] = "EBITDA"; V[f"D{r}"] = "Multiple"; V[f"E{r}"] = "Value £m"; V[f"F{r}"] = "p/share"
 for c in "ACDEF": V[f"{c}{r}"].font = BOLD
 r += 1
@@ -459,21 +459,21 @@ def sotp(label, ebitda_f, mult_f, note=None, value_f=None):
         V[f"C{r}"] = ebitda_f; V[f"C{r}"].number_format = NUM; V[f"C{r}"].font = GREEN
     if mult_f:
         V[f"D{r}"] = mult_f; V[f"D{r}"].number_format = MULT; V[f"D{r}"].font = GREEN
-    V[f"E{r}"] = value_f if value_f else f"=C{r}*D{r}"
+    V[f"E{r}"] = value_f if value_f else f"=C{r}*D{r}/(1+{vr['wacc']})^2"
     V[f"E{r}"].number_format = NUM
     V[f"F{r}"] = f"=E{r}/{sc['shares_now']}*100"; V[f"F{r}"].number_format = PENCE
     if note:
         V[f"K{r}"] = note; V[f"K{r}"].font = NOTE
     r += 1
-sotp("Pumped Storage & Hydro", f"=Financials!G{fr['psh']}", f"={sc['m_psh']}")
-sotp("Flexgen other (OCGT, BESS, ES)", f"=Financials!G{fr['flex']}", f"={sc['m_flex']}")
-sotp("Solar & Wind", f"=Financials!G{fr['sw']}", f"={sc['m_sw']}", note="At Drax's own BSIF purchase multiple.")
-sotp("Central costs", f"=Financials!G{fr['oth']}", f"={sc['m_oth']}")
+sotp("Pumped Storage & Hydro", f"=Financials!H{fr['psh']}", f"={sc['m_psh']}")
+sotp("Flexgen other (OCGT, BESS, ES)", f"=Financials!H{fr['flex']}", f"={sc['m_flex']}")
+sotp("Solar & Wind", f"=Financials!H{fr['sw']}", f"={sc['m_sw']}", note="At Drax's own BSIF purchase multiple.")
+sotp("Central costs", f"=Financials!H{fr['oth']}", f"={sc['m_oth']}")
 bio_npv = (f"=SUMPRODUCT((Financials!F{fr['bio']}:J{fr['bio']}*(1-{sc['tterm']})-{sc['bio_mcap']}),F{vr['df']}:J{vr['df']})"
            f"+{sc['t_ebitda_pellet']}*{sc['m_pellet_t']}*J{vr['df']}")
 sotp("Biomass Operations: NPV of 2027-31 cash + post-2031 pellets", None, None,
      note="After-tax EBITDA less £60m pa maintenance, discounted at WACC; no generation after Mar-31.", value_f=bio_npv)
-sotp("Less: committed growth capex still to spend (2027-28)", None, None, value_f=f"=Financials!F{fr['gcap']}+Financials!G{fr['gcap']}")
+sotp("Less: committed growth capex still to spend (2027-29)", None, None, value_f=f"=SUM(Financials!F{fr['gcap']}:H{fr['gcap']})")
 sotp("Plus: Renewables Obligation working-capital release (2027-28)", None, None, value_f=f"=(Financials!F{fr['wc']}+Financials!G{fr['wc']})")
 sotp("Plus: data centre option (risked)", None, None, value_f=f"={vr['dc']}")
 sotp("Less: net debt 31 Dec 2026E", None, None, value_f=f"={vr['nd26']}")
@@ -546,7 +546,7 @@ r += 1
 
 V[f"A{r}"] = "Sensitivity: DCF value per share (p) to WACC and terminal non-biomass EBITDA"; V[f"A{r}"].font = BOLD; r += 1
 waccs = [-0.01, -0.005, 0, 0.005, 0.01]
-tes = [480, 530, 580, 630, 680]
+tes = [420, 470, 520, 570, 620]
 sens_cols = ["D", "E", "F", "G", "H"]
 r0 = r
 V[f"A{r0}"] = "Terminal EBITDA (£m) ↓ / WACC →"
