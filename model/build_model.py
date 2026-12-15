@@ -175,7 +175,7 @@ drow("div_cash", "Dividends paid (cash)", [93.5, 95.7, None, None, None, None, N
      note="Forecast = prior-year final + current-year interim; modelled as 60%/40% split of DPS.")
 drow("bb", "Share buybacks", [115.4, 221.1, 48, 0, 0, 0, 0, 0],
      note="2026: c.£48m (incl. £7m for share plans) before pause. CMD: buyback paused while growth investment pursued.")
-drow("oth", "Other net debt movements (EGL, leases, FX, restructuring)", [-152.5, -116.7, 0, 0, 0, 0, 0, 0],
+drow("oth", "Other net debt movements (EGL, leases, FX, restructuring)", [-118.9, -120.7, 0, 0, 0, 0, 0, 0],
      note="Historic plug reconciling to reported net debt (FY24 includes £161m EGL).")
 
 r += 1
