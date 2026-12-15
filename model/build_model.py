@@ -409,6 +409,44 @@ vrow("wacc", "WACC", f"=(1-{sc['gear']})*{vr['ke']}+{sc['gear']}*{vr['kd_at']}",
 r += 1
 
 
+V[f"A{r}"] = "DCF – unlevered free cash flow (£m)"; V[f"A{r}"].font = HDR
+for c in ["A", "B"] + COLS: V[f"{c}{r}"].fill = HFILL
+dcols = ["F", "G", "H", "I", "J"]
+for c in dcols:
+    V[f"{c}{r}"] = f"=Financials!{c}3"; V[f"{c}{r}"].font = HDR
+r += 1
+def dcf_row(key, label, fn, fmt=NUM, bold=False):
+    global r
+    V[f"A{r}"] = label; V[f"A{r}"].font = BOLD if bold else BLACK
+    for c in dcols:
+        V[f"{c}{r}"] = fn(c); V[f"{c}{r}"].number_format = fmt
+        V[f"{c}{r}"].font = Font(name=F, size=10, bold=bold, color="008000" if fn(c).startswith("=Financials") or fn(c).startswith("=-Financials") else "000000")
+    vr[key] = r
+    r += 1
+dcf_row("e", "Adj. EBITDA", lambda c: f"=Financials!{c}{fr['ebitda']}")
+dcf_row("t", "Tax on EBIT", lambda c: f"=-(Financials!{c}{fr['ebit']})*Assumptions!{c}{drv['tax']}")
+dcf_row("cx", "Capex (maintenance + growth)", lambda c: f"=Financials!{c}{fr['mcap']}+Financials!{c}{fr['gcap']}")
+dcf_row("w", "Working capital", lambda c: f"=Financials!{c}{fr['wc']}")
+dcf_row("u", "Unlevered FCF", lambda c: f"=SUM({c}{vr['e']}:{c}{vr['w']})", bold=True)
+dcf_row("n", "Discount period (years)", lambda c: f"={dcols.index(c)+1}", fmt="0")
+dcf_row("df", "Discount factor", lambda c: f"=1/(1+{vr['wacc']})^{c}{vr['n']}", fmt="0.000")
+dcf_row("pv", "PV of FCF", lambda c: f"={c}{vr['u']}*{c}{vr['df']}")
+r += 1
+vrow("pv_sum", "Sum of PV (2027-31)", f"=SUM(F{vr['pv']}:J{vr['pv']})")
+vrow("t_e", "Terminal EBITDA (2032, base)", f"={sc['t_ebitda_flex']}+{sc['t_ebitda_pellet']}+{sc['t_ebitda_bio']}")
+vrow("t_fcf", "Terminal FCF", f"={vr['t_e']}-({vr['t_e']}-{sc['t_da']})*{sc['tterm']}-{sc['t_capex']}")
+vrow("tv", "Terminal value at end-2031", f"={vr['t_fcf']}*(1+{sc['g']})/({vr['wacc']}-{sc['g']})")
+vrow("tv_mult", "Implied terminal EV/EBITDA", f"={vr['tv']}/{vr['t_e']}", MULT)
+vrow("pv_tv", "PV of terminal value", f"={vr['tv']}*J{vr['df']}")
+vrow("ev", "Enterprise value", f"={vr['pv_sum']}+{vr['pv_tv']}", bold=True)
+vrow("tv_share", "Terminal value as % of EV", f"={vr['pv_tv']}/{vr['ev']}", PCT)
+vrow("nd26", "Less: net debt 31 Dec 2026E", f"=-Financials!E{fr['nd']}")
+vrow("dc", "Plus: data centre option (risked)", f"=({sc['dc_mw1']}*{sc['dc_p1']}+{sc['dc_mw2']}*{sc['dc_p2']}+{sc['dc_mw3']}*{sc['dc_p3']})*{sc['dc_val']}/{sc['fx']}/(1+{vr['wacc']})^{sc['dc_disc']}",
+     note="Risked MW × c.$1m/MW powered land value (CMD), in £, discounted 2 years.")
+vrow("eqv", "Equity value", f"={vr['ev']}+{vr['nd26']}+{vr['dc']}", bold=True)
+vrow("dcf_ps", "DCF value per share (p)", f"={vr['eqv']}/{sc['shares_now']}*100", PENCE, bold=True)
+r += 1
+
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
     ws.freeze_panes = "C4"
