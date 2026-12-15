@@ -146,10 +146,10 @@ def drow(key, label, vals, fmt=NUM, unit="£m", note=None, yellow=False):
     drv[key] = r
     r += 1
 
-drow("da", "Depreciation & amortisation", [241.8, 243.1, 260, 300, 320, 330, 335, 300],
-     note="FY25 dep 228.9 + amort 14.2. Adds BSIF (c.£60m pa), OCGT, BESS. Falls in 2031 as biomass assets fully depreciated.")
-drow("fin_hist", "Net finance costs incl. FX (historic only)", [97, 52, None, None, None, None, None, None],
-     note="FY25 adjusted net finance & FX costs £52m (FY24 £97m).")
+drow("da", "Depreciation, amortisation & other (to adj. operating profit)", [263.8, 275.8, 285, 325, 345, 355, 360, 320],
+     note="Historic derived = Adj. EBITDA less reported adj. operating profit (FY25 947-671.2; FY24 1,064-800.2): D&A 243.1 plus c.£33m other. Forecast Adds BSIF (c.£60m pa), OCGT, BESS. Falls in 2031 as biomass assets fully depreciated.")
+drow("fin_hist", "Net finance costs incl. FX (historic only)", [96.2, 47.9, None, None, None, None, None, None],
+     note="FY25: interest payable 73.9 - receivable 17.8 - FX gain 8.2 = 47.9 (FY24: 106.9-20.1+9.4). Reconciles to adj. PBT 623.3 / 704.0.")
 drow("rate", "Interest rate on opening net debt", [None, None, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06], fmt=PCT, unit="%",
      note="Blended cost: £0.3bn term loan (Oct-26), €1bn 5.5yr bond (Nov-26), RCF. BB+ credit rating. Interest also charged on in-year acquisitions (timing row).", yellow=True)
 drow("acq_t", "Acquisition timing (share of year owned)", [None, None, 0.42, 0, 0, 0, 0, 0], fmt="0.00", unit="x",
