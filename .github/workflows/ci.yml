@@ -25,3 +25,12 @@ jobs:
 
       - name: Run tests
         run: pytest -v
+
+      - name: Build workbook for download
+        run: python model/build_model.py output
+
+      - name: Upload workbook
+        uses: actions/upload-artifact@v4
+        with:
+          name: Drax_Initiation_Model
+          path: output/Drax_Initiation_Model.xlsx
