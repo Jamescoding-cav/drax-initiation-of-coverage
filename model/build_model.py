@@ -134,6 +134,50 @@ A[f"A{r}"].font = NOTE
 r += 2
 
 
+header(A, r, "P&L and cash flow drivers")
+r += 1
+drv = {}
+def drow(key, label, vals, fmt=NUM, unit="£m", note=None, yellow=False):
+    global r
+    row(A, r, label, vals, fmt=fmt, unit=unit, note=note)
+    if yellow:
+        for c in FC:
+            A[f"{c}{r}"].fill = YFILL
+    drv[key] = r
+    r += 1
+
+drow("da", "Depreciation, amortisation & other (to adj. operating profit)", [263.8, 275.8, 285, 325, 345, 355, 360, 320],
+     note="Historic derived = Adj. EBITDA less reported adj. operating profit (FY25 947-671.2; FY24 1,064-800.2): D&A 243.1 plus c.£33m other. Forecast Adds BSIF (c.£60m pa), OCGT, BESS. Falls in 2031 as biomass assets fully depreciated.")
+drow("fin_hist", "Net finance costs incl. FX (historic only)", [96.2, 47.9, None, None, None, None, None, None],
+     note="FY25: interest payable 73.9 - receivable 17.8 - FX gain 8.2 = 47.9 (FY24: 106.9-20.1+9.4). Reconciles to adj. PBT 623.3 / 704.0.")
+drow("rate", "Interest rate on opening net debt", [None, None, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06], fmt=PCT, unit="%",
+     note="Blended cost: £0.3bn term loan (Oct-26), €1bn 5.5yr bond (Nov-26), RCF. BB+ credit rating. Interest also charged on in-year acquisitions (timing row).", yellow=True)
+drow("acq_t", "Acquisition timing (share of year owned)", [None, None, 0.42, 0, 0, 0, 0, 0], fmt="0.00", unit="x",
+     note="BSIF effective 31 Jul 2026 → c.5/12 of the year.")
+drow("tax", "Effective tax rate (adjusted)", [None, None, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24], fmt=PCT, unit="%",
+     note="FY25 adjusted ETR 22% (FY24 30%). UK main rate 25%; US pellet business lower.", yellow=True)
+drow("tax_hist", "Adjusted tax charge (historic only)", [213.0, 137.6, None, None, None, None, None, None])
+drow("shares", "Weighted average shares", [383.2, 352.8, 340, 337, 337, 337, 337, 337], fmt=NUM1, unit="m",
+     note="c.337m voting shares at 29 Jul 2026. Buyback paused after BSIF; assumed flat (no resumption).")
+drow("dps_g", "DPS growth", [None, None, None, 0.10, 0.10, 0.10, 0.10, 0.10], fmt=PCT, unit="%",
+     note="CMD: DPS CAGR >10% 2027-31. FY26 guided at 32.2p (+11%).", yellow=True)
+drow("dps", "Dividend per share (historic + FY26 guided)", [26.0, 29.0, 32.2, None, None, None, None, None], fmt=PENCE, unit="p")
+drow("wc", "Working capital inflow / (outflow)", [122, 86, -50, 400, 100, 0, 0, 0],
+     note="H1-26 outflow £175m (ROC build). CMD: c.£0.5bn inflow as Renewables Obligation ends (Mar-27). Assume £400m 2027 + £100m 2028.", yellow=True)
+drow("mcap", "Maintenance & other capex", [None, 104, 130, 140, 140, 140, 130, 110],
+     note="FY26 guide c.£130m maintenance (total c.£210-250m incl. BSIF).")
+drow("gcap", "Growth capex", [None, 98, 100, 300, 200, 60, 40, 40],
+     note="Committed only: 710MW BESS, OCGTs, Cruachan +40MW (c.£80m), 130MW solar (£120m). Uncommitted '>£1bn' CMD growth NOT modelled.", yellow=True)
+drow("capex_hist", "Total capex (historic)", [321, 202, None, None, None, None, None, None])
+drow("acq", "Acquisitions (EV incl. assumed debt)", [0, 0, 1127, 0, 0, 0, 0, 0],
+     note="2026: BSIF EV c.£1,082m (equity £561m) + Flexitricity £36m + Bluefield Services £9m.")
+drow("div_cash", "Dividends paid (cash)", [93.5, 95.7, None, None, None, None, None, None],
+     note="Forecast = prior-year final + current-year interim; modelled as 60%/40% split of DPS.")
+drow("bb", "Share buybacks", [115.4, 221.1, 48, 0, 0, 0, 0, 0],
+     note="2026: c.£48m (incl. £7m for share plans) before pause. CMD: buyback paused while growth investment pursued.")
+drow("oth", "Other net debt movements (EGL, leases, FX, restructuring)", [-118.9, -120.7, 0, 0, 0, 0, 0, 0],
+     note="Historic plug reconciling to reported net debt (FY24 includes £161m EGL).")
+
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
     ws.freeze_panes = "C4"
