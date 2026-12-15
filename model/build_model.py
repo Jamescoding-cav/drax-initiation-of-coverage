@@ -146,10 +146,10 @@ def drow(key, label, vals, fmt=NUM, unit="£m", note=None, yellow=False):
     drv[key] = r
     r += 1
 
-drow("da", "Depreciation, amortisation & other (to adj. operating profit)", [263.8, 275.8, 285, 325, 345, 355, 360, 320],
-     note="Historic derived = Adj. EBITDA less reported adj. operating profit (FY25 947-671.2; FY24 1,064-800.2): D&A 243.1 plus c.£33m other. Forecast Adds BSIF (c.£60m pa), OCGT, BESS. Falls in 2031 as biomass assets fully depreciated.")
-drow("fin_hist", "Net finance costs incl. FX (historic only)", [96.2, 47.9, None, None, None, None, None, None],
-     note="FY25: interest payable 73.9 - receivable 17.8 - FX gain 8.2 = 47.9 (FY24: 106.9-20.1+9.4). Reconciles to adj. PBT 623.3 / 704.0.")
+drow("da", "Depreciation & amortisation", [241.8, 243.1, 260, 300, 320, 330, 335, 300],
+     note="FY25 dep 228.9 + amort 14.2. Adds BSIF (c.£60m pa), OCGT, BESS. Falls in 2031 as biomass assets fully depreciated.")
+drow("fin_hist", "Net finance costs incl. FX (historic only)", [97, 52, None, None, None, None, None, None],
+     note="FY25 adjusted net finance & FX costs £52m (FY24 £97m).")
 drow("rate", "Interest rate on opening net debt", [None, None, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06], fmt=PCT, unit="%",
      note="Blended cost: £0.3bn term loan (Oct-26), €1bn 5.5yr bond (Nov-26), RCF. BB+ credit rating. Interest also charged on in-year acquisitions (timing row).", yellow=True)
 drow("acq_t", "Acquisition timing (share of year owned)", [None, None, 0.42, 0, 0, 0, 0, 0], fmt="0.00", unit="x",
@@ -261,6 +261,44 @@ for i, (a, b) in enumerate(src, start=3):
     S[f"A{i}"] = a; S[f"B{i}"] = b
     S[f"A{i}"].font = BLACK; S[f"B{i}"].font = BLACK
 
+
+
+# ==== SECTION: FINANCIALS ====
+Fs = wb.create_sheet("Financials")
+Fs.column_dimensions["A"].width = 46
+Fs.column_dimensions["B"].width = 6
+for c in COLS:
+    Fs.column_dimensions[c].width = 10
+Fs.column_dimensions["K"].width = 50
+Fs["A1"] = "Financials: segment EBITDA, P&L, cash flow, net debt, summary balance sheet"
+Fs["A1"].font = TITLE
+
+r = 3
+header(Fs, r, "Segment Adj. EBITDA (£m)")
+r += 1
+fr = {}
+def link_row(key, label, src_row, unit="£m", fmt=NUM):
+    global r
+    row(Fs, r, label, [f"=Assumptions!{c}{src_row}" for c in COLS], fmt=fmt, font=GREEN, unit=unit)
+    fr[key] = r
+    r += 1
+
+link_row("pellet", "Pellet Production", seg_rows["Pellet Production"])
+link_row("bg", "Biomass Generation", seg_rows["Biomass Generation"])
+row(Fs, r, "Biomass Operations", [f"={c}{fr['pellet']}+{c}{fr['bg']}" for c in COLS], bold=True); fr["bio"] = r; r += 1
+link_row("psh", "Pumped Storage & Hydro", seg_rows["Pumped Storage & Hydro"])
+link_row("flex", "Flexgen other (OCGT, BESS, ES, Flexitricity)", seg_rows["Flexgen other (OCGT, BESS, Energy Solutions, Flexitricity)"])
+row(Fs, r, "Flexgen", [f"={c}{fr['psh']}+{c}{fr['flex']}" for c in COLS], bold=True); fr["flexgen"] = r; r += 1
+link_row("sw", "Solar & Wind", seg_rows["Solar & Wind (BSIF from Aug-26)"])
+link_row("oth", "Other costs & eliminations", seg_rows["Other costs & eliminations"])
+row(Fs, r, "Group Adj. EBITDA", [f"={c}{fr['bio']}+{c}{fr['flexgen']}+{c}{fr['sw']}+{c}{fr['oth']}" for c in COLS], bold=True); fr["ebitda"] = r
+for c in COLS: Fs[f"{c}{r}"].border = TOP
+r += 1
+row(Fs, r, "Growth", [None] + [f"={c}{fr['ebitda']}/{p}{fr['ebitda']}-1" for p, c in zip(COLS, COLS[1:])], fmt=PCT, unit="%"); r += 1
+row(Fs, r, "Non-biomass share of EBITDA", [f"=({c}{fr['flexgen']}+{c}{fr['sw']})/({c}{fr['bio']}+{c}{fr['flexgen']}+{c}{fr['sw']})" for c in COLS], fmt=PCT, unit="%"); fr["nonbio_share"] = r; r += 1
+Fs[f"K{fr['ebitda']}"] = "Check: FY24 1,064 / FY25 947 reported"
+Fs[f"K{fr['ebitda']}"].font = NOTE
+r += 1
 
 
 # ==== SECTION: SAVE ====
