@@ -565,6 +565,18 @@ for i, te in enumerate(tes):
 r = r0 + 1 + len(tes) + 1
 
 
+V[f"A{r}"] = "Peer reference (approximate, third-party data; check before publishing)"; V[f"A{r}"].font = BOLD; r += 1
+peers = [
+    ("SSE (UK integrated, regulated networks + renewables)", "c.12-13x LTM/fwd EV/EBITDA; c.13-14x FY27 P/E", "multiples.vc (Nov-26); MarketScreener"),
+    ("Centrica (UK integrated, retail + flexible assets)", "c.4.8x LTM EV/EBITDA; c.13x P/E", "multiples.vc (Dec-26)"),
+    ("RWE (European generation)", "c.13x P/E", "Simply Wall St"),
+    ("BSIF take-out (UK solar & wind, Drax's own deal)", "c.8.3x EV/FY25 EBITDA", "Drax H1-26: EV c.£1,082m / EBITDA c.£130m"),
+]
+for p_, m_, s_ in peers:
+    V[f"A{r}"] = p_; V[f"C{r}"] = m_; V[f"K{r}"] = s_; V[f"K{r}"].font = NOTE
+    r += 1
+
+
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
     ws.freeze_panes = "C4"
