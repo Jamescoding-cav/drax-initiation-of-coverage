@@ -488,6 +488,31 @@ vr["nonbio_ev"] = f"$E${r}"; r += 1
 r += 1
 
 
+V[f"A{r}"] = "Target price and rating"; V[f"A{r}"].font = BOLD; r += 1
+vrow("tp_raw", "Blended value (DCF / SOTP weighted)", f"={sc['w_dcf']}*{vr['dcf_ps']}+(1-{sc['w_dcf']})*{vr['sotp_ps']}", PENCE)
+vrow("tp", "12-month target price (p, rounded to 5p)", f"=ROUND({vr['tp_raw']}/5,0)*5", PENCE, bold=True)
+vrow("px", "Current share price (p)", f"={sc['price']}", PENCE)
+vrow("up", "Upside to target", f"={vr['tp']}/{vr['px']}-1", PCT, bold=True)
+vrow("yld", "Plus 2027E dividend yield", f"=Financials!F{fr['dps']}/{vr['px']}", PCT)
+vrow("tsr", "Total expected return", f"={vr['up']}+{vr['yld']}", PCT, bold=True)
+V[f"A{r}"] = "Rating"; V[f"A{r}"].font = BOLD
+V[f"C{r}"] = f'=IF({vr["tsr"]}>0.15,"BUY",IF({vr["tsr"]}<0,"SELL","HOLD"))'; V[f"C{r}"].font = BOLD
+V[f"K{r}"] = "BUY if total return >15%; SELL if <0%; else HOLD."; V[f"K{r}"].font = NOTE
+vr["rating"] = f"$C${r}"; r += 2
+
+V[f"A{r}"] = "Market-implied multiples"; V[f"A{r}"].font = BOLD; r += 1
+vrow("mcap", "Market cap (£m)", f"={sc['price']}*{sc['shares_now']}/100")
+vrow("ev_mkt", "EV at current price (YE26E net debt) (£m)", f"={vr['mcap']}+Financials!E{fr['nd']}")
+for y, c in [("2026E", "E"), ("2027E", "F"), ("2028E", "G")]:
+    vrow(f"evx{y}", f"EV / EBITDA {y}", f"={vr['ev_mkt']}/Financials!{c}{fr['ebitda']}", MULT)
+for y, c in [("2026E", "E"), ("2027E", "F"), ("2028E", "G")]:
+    vrow(f"pe{y}", f"P/E {y}", f"={sc['price']}/Financials!{c}{fr['eps']}", MULT)
+vrow("fcfy", "FCF yield 2026-28E average (pre-dividend)", f"=AVERAGE(Financials!E{fr['fcf']}:G{fr['fcf']})/{vr['mcap']}", PCT)
+vrow("nb_cover", "Non-biomass SOTP EV less net debt, as % of market cap", f"=({vr['nonbio_ev']}+{vr['nd26']})/{vr['mcap']}", PCT,
+     note="How much of today's market cap the non-biomass businesses alone justify.")
+r += 1
+
+
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
     ws.freeze_panes = "C4"
