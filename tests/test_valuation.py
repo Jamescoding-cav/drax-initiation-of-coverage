@@ -8,3 +8,14 @@ def val(built, key):
 def test_terminal_value_share_is_sensible(built):
     """A terminal value above 75% of EV would mean the forecast years barely matter."""
     assert 0 < val(built, "tv_share") < 0.75
+
+
+def test_target_price_rounded_to_5p(built):
+    tp = val(built, "tp")
+    assert tp > 0 and tp % 5 == 0
+
+
+def test_rating_follows_return_rule(built):
+    tsr = val(built, "tsr")
+    expected = "BUY" if tsr > 0.15 else "SELL" if tsr < 0 else "HOLD"
+    assert val(built, "rating") == expected
