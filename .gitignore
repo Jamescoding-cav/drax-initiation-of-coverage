@@ -1,0 +1,12 @@
+# Build output
+output/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Excel / LibreOffice lock files
+~$*.xlsx
+.~lock.*#
