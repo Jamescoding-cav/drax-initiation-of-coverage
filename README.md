@@ -8,7 +8,7 @@ An equity research initiation on Drax Group plc, the UK power generator moving f
 
 ## Current status
 
-**Iteration 1 of 9.** Tooling is in place. The workbook builds but is still empty. Next: CI (issue #2).
+**Iteration 2 of 9.** CI builds the workbook, recalculates it in LibreOffice and runs pytest on every push and pull request. Download the latest workbook from the newest run on the Actions tab. The workbook is still empty. Next: the Assumptions sheet (issue #3).
 
 ## Repository layout
 
@@ -30,6 +30,12 @@ pytest -v                              # needs LibreOffice (soffice) on PATH
 ## Iteration log
 
 Newest first. Each iteration is one branch and one pull request, merged only once CI passes.
+
+### Iteration 2: CI pipeline (PR #11)
+
+- **Changed:** added a pytest fixture that builds and recalculates the workbook, a smoke test, and a GitHub Actions workflow. Every run uploads the workbook as an artifact.
+- **Problem found:** the first CI run failed with `FileNotFoundError: 'soffice'` because GitHub's Ubuntu runner has no LibreOffice. Fixed by installing `libreoffice-calc` in the workflow.
+- **Result:** CI is green. From here on, nothing merges unless the build and tests pass.
 
 ### Iteration 1: Python environment and recalculation helper (PR #10)
 
