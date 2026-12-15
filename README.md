@@ -8,7 +8,7 @@ An equity research initiation on Drax Group plc, the UK power generator moving f
 
 ## Current status
 
-**Iteration 3 of 9.** The Assumptions sheet holds every input: reported 2024–25 figures and 2026–31 forecasts, each with a source note. The Sources sheet lists the documents used. Next: the income statement (issue #4).
+**Iteration 4 of 9.** The Financials sheet has segment EBITDA and an adjusted income statement that reproduces Drax's reported 2024–25 EPS. Forecast interest is a placeholder (zero) until net debt exists. Next: cash flow and net debt (issue #5).
 
 ## Repository layout
 
@@ -30,6 +30,13 @@ pytest -v                              # needs LibreOffice (soffice) on PATH
 ## Iteration log
 
 Newest first. Each iteration is one branch and one pull request, merged only once CI passes.
+
+### Iteration 4: Income statement and EPS (PR #14)
+
+- **Changed:** added the Financials sheet with segment EBITDA linked from Assumptions, plus the adjusted P&L down to EPS, DPS and dividend cover. Forecast interest is zero for now, because it needs net debt from the next iteration.
+- **Tests added:** group EBITDA and adjusted EPS tie to reported figures.
+- **Problem found:** historic EPS came out at 133.7p / 145.8p against 128.4p / 137.7p reported. Drax's reported adjusted operating profit sits £22–33m below EBITDA minus D&A, and FY25 finance costs had the FX gain netted the wrong way. Fixed by deriving "D&A and other" from reported operating profit (issue #15).
+- **Result:** historic EPS ties to within 0.3p. Forecast EPS falls from 89p (2026E) to 52p (2027E) when the Renewables Obligation ends.
 
 ### Iteration 3: Assumptions sheet (PR #12)
 
