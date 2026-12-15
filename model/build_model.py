@@ -327,6 +327,19 @@ row(Fs, r, "Dividend cover (EPS / DPS)", [f"={c}{fr['eps']}/{c}{fr['dps']}" for 
 r += 1
 
 
+header(Fs, r, "Cash flow and net debt (£m)")
+r += 1
+row(Fs, r, "Adj. EBITDA", [f"={c}{fr['ebitda']}" for c in COLS]); fr["cf_ebitda"] = r; r += 1
+link_row("wc", "Working capital inflow / (outflow)", drv["wc"])
+row(Fs, r, "Tax paid", [f"=-{c}{fr['taxc']}" for c in COLS]); fr["taxp"] = r
+Fs[f"K{r}"] = "Historic: equals adjusted tax charge (actual cash tax FY25 £109.5m; diff in 'other')"; Fs[f"K{r}"].font = NOTE; r += 1
+row(Fs, r, "Net interest paid", [f"=-{c}{fr['fin']}" for c in COLS]); fr["intp"] = r; r += 1
+vals = [f"=-Assumptions!C{drv['capex_hist']}", f"=-Assumptions!D{drv['capex_hist']}"] + [f"=-Assumptions!{c}{drv['mcap']}" for c in FC]
+row(Fs, r, "Maintenance capex (historic: total capex)", vals, font=None); fr["mcap"] = r; r += 1
+vals = [0, 0] + [f"=-Assumptions!{c}{drv['gcap']}" for c in FC]
+row(Fs, r, "Growth capex", vals); fr["gcap"] = r; r += 1
+row(Fs, r, "Free cash flow (pre-dividend, pre-M&A)", [f"=SUM({c}{fr['cf_ebitda']}:{c}{fr['gcap']})" for c in COLS], bold=True); fr["fcf"] = r; r += 1
+
 # ==== SECTION: SAVE ====
 for ws in wb.worksheets[1:]:
     ws.freeze_panes = "C4"
